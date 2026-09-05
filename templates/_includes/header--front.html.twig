@@ -1,0 +1,54 @@
+
+<header id="header" class="header" role="banner" aria-label="{{ 'Site header'|t}}">
+    {% block head %}
+        <div class="container site-header site-header--hero">
+            <div class="row align-items-center py-4">
+                <a href="/" class="col-12 site-logo">
+                    <img src="{{ base_path ~ directory }}/logo.png" alt="IPA manuals logo">
+                    <h1 style="font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 0;" class="section-name">{{ manual_name }}</h1>
+                </a>
+
+                {# Button to clone in menu #}
+
+                <button id="mobile-menu-button" class="hamburger hamburger--spin" type="button" aria-hidden="true" hidden aria-controls="mobile-menu">
+                <span class="mobile-wrapper">
+                  <span class="label font-label">
+                    <span class="sr-only">Mobile</span>MENU
+                </span>
+                  <span class="hamburger-box">
+                    <span class="hamburger-inner"></span>
+                  </span>
+                </span>
+                </button>
+            </div>
+        </div>
+</header>
+
+
+        <nav{{ navbar_attributes }}>
+            {% if container_navbar %}
+            <div class="container">
+                {% endif %}
+                {{ page.header }}
+                {% if page.primary_menu or page.header_form %}
+
+                    <div class="collapse navbar-collapse justify-content-center container" id="CollapsingNavbar">
+                        <div class="row w-100">
+                            {{ page.primary_menu }}
+                            {% if page.header_form %}
+                                <div class="form-inline navbar-form justify-content-center">
+                                    {{ page.header_form }}
+                                </div>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                {% endif %}
+                {% if sidebar_collapse %}
+                    <button class="navbar-toggler navbar-toggler-left" type="button" data-toggle="collapse" data-target="#CollapsingLeft" aria-controls="CollapsingLeft" aria-expanded="false" aria-label="Toggle navigation"></button>
+                {% endif %}
+                {% if container_navbar %}
+            </div>
+            {% endif %}
+        </nav>
+    {% endblock %}

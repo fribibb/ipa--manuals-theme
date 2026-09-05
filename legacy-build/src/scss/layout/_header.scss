@@ -1,0 +1,98 @@
+#header {
+  background-color: $colour-theme;
+  border-bottom: 6px solid $colour-grey;
+
+  a {
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+
+  .site-logo {
+    display: flex;
+    align-items: center;
+    
+    .section-name {
+      padding-left: 1rem;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+
+    img {
+      height: 66px;
+      width: auto;
+      padding-right: 1rem;
+      border-right: 1px solid $white;
+    }
+
+    span {
+      font-size: $large-font-size;
+      color: $white;
+      font-weight: $weight-bold;
+    }
+    
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  .header-menu {
+    list-style: none;
+    padding-left: 0;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0;
+
+    li {
+      a {
+        display: block;
+        color: $white;
+        padding: .5rem 1rem;
+        
+        &:hover {
+          color: $colour-light-blue;
+        }
+      }
+    }
+  }
+
+  form {
+    position: relative;
+
+    input.form-control {
+      font-family: $body-font-family;
+      padding: 1rem;
+      color: $colour-black;
+      border-radius: 0;
+    }
+
+    button {
+      border: none;
+      background-color: transparent;
+      position: absolute;
+      right: 0;
+      padding: 7px 1rem;
+      z-index: 10;
+      height: 100%;
+
+      i, svg {
+        font-size: 26px;
+        color: $colour-semi-grey;
+      }
+
+      &:hover {
+        i, svg {
+          color: $colour-classic-blue;
+        }
+
+        transform: scale($global-img-zoom);
+      }
+    }
+  }
+}
+
+.navbar {
+  padding: 0;
+}

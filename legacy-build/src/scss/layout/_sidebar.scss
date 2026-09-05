@@ -1,0 +1,53 @@
+.nested-nav {
+  padding-left: 0;
+
+  > ul {
+    margin-left: -30px;
+  }
+
+  ul {
+    list-style: none;
+    padding-left: 1rem;
+
+    li {
+      padding-left: 1rem;
+
+      &.focus {
+        a {
+          font-weight: $weight-bold;
+        }
+      }
+
+      a {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        color: $colour-theme;
+
+        &.folder {
+          position: relative;
+
+          &:before {
+            font-family: 'Font Awesome 5 Pro';
+            content: '\f105';
+            position: absolute;
+            left: 0;
+            transition: all .35s;
+          }
+
+          &.active {
+            &:before {
+              transform: rotate(90deg);
+            }
+          }
+        }
+      }
+    }
+  }
+
+}
+
+.path-frontpage {
+  .nested-nav {
+    padding-left: 15px;
+  }
+}

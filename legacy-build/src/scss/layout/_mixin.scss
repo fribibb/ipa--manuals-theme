@@ -1,0 +1,247 @@
+@mixin arrowRightAnimation() {
+  svg,
+  i {
+    transition: transform $global-transition-speed ease;
+  }
+
+  &:hover {
+    svg,
+    i {
+      transform: translateX($arrow-animation-movement);
+    }
+  }
+}
+
+@mixin btn-primary($bg-color) {
+  background-color: $bg-color;
+  color: $black;
+  border-color: $bg-color;
+
+  &:hover {
+    background-color: $white;
+    border-color: $bg-color;
+    color: $black !important;
+  }
+
+  a {
+    color: $black !important;
+
+    &:hover {
+      text-decoration: none;
+      color: $black !important;
+    }
+  }
+}
+
+@mixin theme-colour($color) {
+  #header {
+    border-bottom: 6px solid $color;
+
+    form button svg {
+      color: $color;
+
+      &:hover {
+        color: darken($color, 20%);
+      }
+    }
+  }
+
+  .node-readmore {
+    @extend .btn;
+    @include btn-primary($color);
+  }
+
+  #footer {
+    .disclaimer {
+      background-color: $color;
+
+      &:after {
+        background-color: $color;
+      }
+    }
+  }
+
+  .view-patent-manual-of-practice-and-procedure {
+    .view-header h1 {
+      color: $color;
+    }
+  }
+
+  form {
+    .form-control {
+      border-color: darken($color, 20%) !important;
+      outline-color: darken($color, 20%);
+    }
+
+    .form-submit {
+      @include btn-primary($color);
+    }
+  }
+
+  table thead tr {
+    background-color: $color;
+
+    th {
+      color: $black;
+    }
+  }
+
+  .pagination {
+    .page-item.active {
+      .page-link {
+        &:hover {
+          text-decoration: none;
+        }
+      }
+    }
+
+    .page-link {
+      color: darken($color, 20%);
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+  
+
+  .nested-nav ul li {
+    &:hover,
+    &:focus,
+    &:active,
+    &.focus {
+      background-color: lighten($color, 20%);
+    }
+  }
+
+
+  .view-patent-manual-of-practice-and-procedure .help-link {
+    color: darken($color, 20%);
+  }
+
+  .zone {
+    &[class*="emphasis"] {
+      @extend .row;
+      margin-left: 0;
+      margin-right: 0;
+      margin-bottom: 1rem;
+
+      table {
+        tr:nth-child(even) {
+          background: transparent;
+        }
+      }
+    }
+
+    .section4 {
+      @extend .col-sm-4;
+    }
+
+    .section6 {
+      @extend .col-sm-6;
+    }
+
+    .section8 {
+      @extend .col-sm-8;
+    }
+
+    .section12 {
+      @extend .col-sm-12;
+    }
+  }
+
+  .emphasis3 {
+    padding: 1rem;
+    background-color: $color;
+    font-size: $med-font-size;
+    color: $black;
+
+    p {
+      margin-bottom: 0;
+    }
+
+    a {
+      color: $black;
+    }
+
+    table {
+      font-size: $med-font-size;
+
+      tr {
+        border-bottom-color: $black;
+      }
+    }
+  }
+
+  .emphasis2 {
+    padding: 1rem;
+    background-color: lighten($color, 20%);
+
+    p {
+      margin-bottom: 0;
+    }
+  }
+
+  .emphasis1 {
+    padding: 1rem;
+    background-color: $colour-grey;
+
+    p {
+      margin-bottom: 0;
+    }
+  }
+
+  .view-amended-reasons {
+    width: 100%;
+    color: white;
+    overflow: hidden;
+
+    input {
+      position: absolute;
+      opacity: 0;
+      z-index: -1;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      padding: 1em;
+      background: $color;
+      font-weight: bold;
+      cursor: pointer;
+      /* Icon */
+      &:hover {
+        background: darken($color, 10%);
+      }
+      &::after {
+        content: "\276F";
+        width: 1em;
+        height: 1em;
+        text-align: center;
+        transition: all .35s;
+      }
+    }
+
+    .view-content {
+      max-height: 0;
+      padding: 0 1em;
+      color: $color;
+      background: white;
+      transition: all .35s;
+    }
+
+    input:checked {
+      + label {
+        background: darken($color, 10%);
+        &::after {
+          transform: rotate(90deg);
+        }
+      }
+
+      ~ .view-content {
+        max-height: 100vh;
+        padding: 1em;
+      }
+    }
+  }
+}

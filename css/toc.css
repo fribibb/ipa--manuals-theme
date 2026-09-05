@@ -1,0 +1,82 @@
+.nested-nav ul { 
+    list-style: none; 
+}
+
+.nested-nav > ul > li { 
+    position: relative;
+    border-left: 4px solid var(--ipa-color-border); 
+}
+
+.nested-nav > ul > li.has-active-children {
+    border-left-color: var(--ipa-color-heading); 
+    background: var(--ipa-neutral-150);
+    border-bottom: 1px solid var(--ipa-color-border); 
+}
+
+.nested-nav > ul > ul.in-active-trail {
+        margin-top: -1px;
+}
+
+.nested-nav > ul > ul { 
+    border-left: 4px solid var(--ipa-color-border); 
+}
+
+.nested-nav > ul { 
+    padding-left: 0; 
+}
+.nested-nav > ul li {
+    padding-bottom: .5rem;
+    padding-top: .5rem;
+    border-top: 1px solid var(--ipa-color-border);
+    padding-right: 2rem;
+}
+
+/* .node--type-article li { margin-bottom: 0.5rem; } (app.css) leaks into
+   the sidebar and the breadcrumb trail since both sit inside the same
+   .node--type-article scope. Reset it specifically for those. */
+.nested-nav ul li,
+#breadcrumb-container li {
+    margin-bottom: 0;
+}
+.nested-nav > ul > li:first-child { 
+    border-top: none; 
+}
+.nested-nav ul li a { 
+    font-size: 16px; 
+    font-weight: 400;
+    color: var(--ipa-color-bg-navbar);
+    padding-left: 1.5rem;
+    display: inline-block;
+}
+.nested-nav ul li.in-active-trail a.active { 
+    font-weight: 600;
+}
+.nested-nav .toc-item-toggle {
+    display: inline-flex;   
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    transition: transform 0.3s ease;
+}
+.nested-nav .toc-item-toggle.open {
+    transform: rotate(90deg);
+    transform-origin: center center;
+}
+.nested-nav li.toc-item-has-children { position: relative; }
+.nested-nav li.toc-item-has-children button.toc-item-toggle {
+    position: absolute;
+    font-weight: 300;
+    right: .25rem;
+    top: 0.85rem;
+    appearance: none;
+    background: none;
+    border: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    outline-offset: 2px;
+}
+.nested-nav .toc-item-toggle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--ipa-color-heading);
+}

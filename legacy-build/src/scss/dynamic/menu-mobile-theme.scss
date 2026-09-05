@@ -1,0 +1,64 @@
+@charset 'utf-8';
+
+// Config
+@import '../variables';
+
+
+/**
+ * Just some basic overrides to normal theme.
+ */
+@import '~jquery.mmenu/dist/jquery.mmenu.all.css';
+
+.mm-menu {
+  --mm-color-background: #{$colour-theme};
+  --mm-color-background-emphasis: #{$colour-theme};
+  --mm-color-background-highlight: #{$colour-black};
+  --mm-color-border: #{$colour-theme};
+  --mm-color-text: $colour-black;
+  --mm-color-text-dimmed: #{$colour-black};
+  --mm-color-button: #{$white};
+  font-family: $headings-font-family;
+}
+
+.mm-listview {
+  padding-left: 0 !important;
+}
+
+.mm-listitem {
+  color: $white;
+  background-color: transparent !important;
+
+  li {
+    background-color: transparent !important;
+    width: 100%;
+  }
+
+  a {
+    font-weight: $weight-bold;
+  }
+}
+.mm-listitem:after {
+  left: 0;
+  border-color: $white !important;
+}
+.mm-navbar {
+  border-bottom: 2px solid $white;
+}
+.mm-navbars_top {
+  height: 55px;
+  .mm-searchfield__input {
+    input {
+      background-color: $white;
+      height: 37px;
+    }
+  }
+}
+.mm-searchfield__btn {
+  top: 5px;
+}
+
+.mm-navbar__title {
+  color: $white !important;
+  text-transform: uppercase;
+  font-weight: $weight-bold;
+}

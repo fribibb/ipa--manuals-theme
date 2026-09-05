@@ -1,0 +1,72 @@
+fonts:
+  css:
+    theme:
+      '//fonts.googleapis.com/css?family=Montserrat:300,400,500,600,700%7CRoboto:400,600,700': { type: external, minified: true  }
+global-styling:
+  version: 1.x
+  header: true
+  css:
+    theme:
+      assets/fonts/fontawesome/css/all.css: {}
+      # NOTE: jquery.mmenu's base CSS (css/vendor/jquery.mmenu.all.css) is
+      # deliberately NOT loaded here. The original SCSS `@import` for it
+      # never actually worked (Sass passes through .css imports unchanged
+      # rather than inlining them), so production has been running on just
+      # these override rules for years. Loading the real base CSS surfaces
+      # a specificity conflict with .nested-nav's sidebar layout that breaks
+      # the off-canvas panel positioning — see conversation/PR notes. Fix
+      # that as its own follow-up, not silently here.
+      css/mmenu-overrides.css: {}
+      css/app.css: {}
+      # Sidebar TOC redesign (js/toc.js). Loaded after app.css so it can
+      # override the old .nested-nav rules there.
+      css/variables.css: {}
+      css/toc.css: {}
+  dependencies:
+      - core/jquery
+      - core/once
+      - core/drupal
+      - core/drupalSettings
+global-js:
+  version: VERSION
+  header: false
+  js:
+    js/vendor/slick.min.js: {}
+    js/vendor/modaal.min.js: {}
+    js/vendor/jquery.mmenu.all.js: {}
+    js/app.js: {}
+    js/toc.js: {}
+  dependencies:
+      - core/jquery
+      - core/once
+      - core/drupal
+      - core/drupalSettings
+      - ipam/datepicker
+
+# Builds #breadcrumb-container from .nested-nav (js/breadcrumbs.js).
+# NOT part of global-js — only attached when the theme's "Enable
+# breadcrumbs" setting is checked. See ipam_preprocess_html() in
+# ipam.theme and ipam_form_system_theme_settings_alter().
+breadcrumbs:
+  js:
+    js/breadcrumbs.js: {}
+  dependencies:
+      - core/once
+      - core/drupal
+
+# jQuery UI was removed from Drupal core in Drupal 10. The drupal/jquery_ui
+# module (already required by this site) vendors the real jQuery UI files;
+# there's no ready-made "datepicker" library for it, so this composes one
+# from those files directly, for the Date field widget in js/app.js.
+datepicker:
+  css:
+    theme:
+      /modules/contrib/jquery_ui/assets/vendor/jquery.ui/themes/base/core.css: {}
+      /modules/contrib/jquery_ui/assets/vendor/jquery.ui/themes/base/datepicker.css: {}
+  js:
+    /modules/contrib/jquery_ui/assets/vendor/jquery.ui/ui/version.js: {}
+    /modules/contrib/jquery_ui/assets/vendor/jquery.ui/ui/widget.js: {}
+    /modules/contrib/jquery_ui/assets/vendor/jquery.ui/ui/keycode.js: {}
+    /modules/contrib/jquery_ui/assets/vendor/jquery.ui/ui/widgets/datepicker.js: {}
+  dependencies:
+      - core/jquery
