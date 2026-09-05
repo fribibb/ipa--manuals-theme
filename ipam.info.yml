@@ -1,4 +1,4 @@
-name: 'ipam'
+name: IP Australia Manuals
 type: theme
 description: 'Patent Examiners Manual - IP Australia'
 core: 8.x
@@ -34,6 +34,6 @@ regions:
   footer_fourth: 'Footer fourth'
   footer_fifth: 'Footer fifth'
 
-version: '1.0.0'
+version: '1.1.0'
 project: 'ipam'
 datestamp: 1602443784
