@@ -173,6 +173,15 @@
         $nav[0].removeAttribute('style');
         $nav[0].removeAttribute('hidden');
 
+        // The button is `hidden`/`aria-hidden` by default in the markup
+        // (progressive enhancement: no JS, no button). It's a real,
+        // clickable control once mmenu is initialised, so both need to go
+        // — leaving aria-hidden on a focusable control is invalid ARIA and
+        // Chrome logs "Blocked aria-hidden on an element because its
+        // descendant retained focus" when it's clicked.
+        $icon[0].removeAttribute('hidden');
+        $icon[0].removeAttribute('aria-hidden');
+
         $nav.mmenu(config, options);
         var api = $nav.data('mmenu');
 

@@ -28,7 +28,14 @@ global-styling:
       - core/drupal
       - core/drupalSettings
 global-js:
-  version: VERSION
+  # No "version" key here on purpose. Drupal appends a JS library's own
+  # declared version as its cache-busting query string verbatim (unlike
+  # CSS, which always uses the dynamic per-cache-rebuild hash regardless
+  # of any declared version) — so *any* explicit version here (including
+  # the "VERSION" token this had before, which resolves to Drupal core's
+  # version) makes browsers cache these files at a URL that never changes
+  # across edits/deploys/cache rebuilds. Omitting it falls through to the
+  # same dynamic hash CSS gets.
   header: false
   js:
     js/vendor/slick.min.js: {}
