@@ -80,3 +80,19 @@
     outline: none;
     box-shadow: 0 0 0 2px var(--ipa-color-heading);
 }
+
+/**
+ * Off-canvas mobile menu (mmenu). Bootstrap's grid rule for .col-lg-3
+ * (in app.css) sets position:relative and width:100% at the same
+ * specificity as mmenu's own .mm-menu_offcanvas rule, and wins on source
+ * order since app.css loads first. Restate what mmenu actually needs so
+ * the panel positions correctly instead of rendering inline in the page.
+ */
+.nested-nav.mm-menu_offcanvas {
+    position: fixed;
+    width: 80%;
+    min-width: 240px;
+    max-width: 440px;
+    padding-left: 0;
+    padding-right: 0;
+}

@@ -8,14 +8,14 @@ global-styling:
   css:
     theme:
       assets/fonts/fontawesome/css/all.css: {}
-      # NOTE: jquery.mmenu's base CSS (css/vendor/jquery.mmenu.all.css) is
-      # deliberately NOT loaded here. The original SCSS `@import` for it
-      # never actually worked (Sass passes through .css imports unchanged
-      # rather than inlining them), so production has been running on just
-      # these override rules for years. Loading the real base CSS surfaces
-      # a specificity conflict with .nested-nav's sidebar layout that breaks
-      # the off-canvas panel positioning — see conversation/PR notes. Fix
-      # that as its own follow-up, not silently here.
+      # jquery.mmenu's base CSS. The original SCSS `@import` for this never
+      # actually worked (Sass passes .css imports through unchanged rather
+      # than inlining them), so this never actually loaded in production.
+      # Loading it now surfaces a real conflict: Bootstrap's .col-lg-3 grid
+      # rule (in app.css) sets position:relative/width:100% at the same
+      # specificity as mmenu's .mm-menu_offcanvas, and wins on source order.
+      # Fixed in css/toc.css (loaded after app.css) rather than here.
+      css/vendor/jquery.mmenu.all.css: {}
       css/mmenu-overrides.css: {}
       css/app.css: {}
       # Sidebar TOC redesign (js/toc.js). Loaded after app.css so it can
