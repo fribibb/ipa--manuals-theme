@@ -533,9 +533,12 @@ pre {
   padding-right: 15px;
   padding-left: 15px; }
 
-.zone .section12 { padding-left: 0 !important; padding-right: 0 !important; } 
+.zone .section12 { padding-left: 0 !important; padding-right: 0 !important; }
 
-.main-content img { max-width: 100%; }
+.main-content img {
+  max-width: 100%;
+  height: auto;
+}
 
 .col {
   -ms-flex-preferred-size: 0;
