@@ -1,28 +1,28 @@
-.nested-nav ul { 
-    list-style: none; 
+.nested-nav ul {
+    list-style: none;
 }
 
-.nested-nav > ul > li { 
+.nested-nav > ul > li {
     position: relative;
-    border-left: 4px solid var(--ipa-color-border); 
+    border-left: 4px solid var(--ipa-color-border);
 }
 
 .nested-nav > ul > li.has-active-children {
-    border-left-color: var(--ipa-color-heading); 
+    border-left-color: var(--ipa-color-heading);
     background: var(--ipa-neutral-150);
-    border-bottom: 1px solid var(--ipa-color-border); 
+    border-bottom: 1px solid var(--ipa-color-border);
 }
 
 .nested-nav > ul > ul.in-active-trail {
         margin-top: -1px;
 }
 
-.nested-nav > ul > ul { 
-    border-left: 4px solid var(--ipa-color-border); 
+.nested-nav > ul > ul {
+    border-left: 4px solid var(--ipa-color-border);
 }
 
-.nested-nav > ul { 
-    padding-left: 0; 
+.nested-nav > ul {
+    padding-left: 0;
 }
 .nested-nav > ul li {
     padding-bottom: .5rem;
@@ -38,21 +38,21 @@
 #breadcrumb-container li {
     margin-bottom: 0;
 }
-.nested-nav > ul > li:first-child { 
-    border-top: none; 
+.nested-nav > ul > li:first-child {
+    border-top: none;
 }
-.nested-nav ul li a { 
-    font-size: 16px; 
+.nested-nav ul li a {
+    font-size: 16px;
     font-weight: 400;
     color: var(--ipa-color-bg-navbar);
     padding-left: 1.5rem;
     display: inline-block;
 }
-.nested-nav ul li.in-active-trail a.active { 
+.nested-nav ul li.in-active-trail a.active {
     font-weight: 600;
 }
 .nested-nav .toc-item-toggle {
-    display: inline-flex;   
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     transform-origin: center center;
@@ -95,4 +95,30 @@
     max-width: 440px;
     padding-left: 0;
     padding-right: 0;
+}
+
+.nested-nav.mm-menu li.toc-item-has-children button.toc-item-toggle {
+  top: 0.25rem;
+}
+
+.nested-nav.mm-menu li.toc-item-has-children button.toc-item-toggle .fa-chevron-right:before {
+  filter: invert(1);
+}
+
+/**
+ * js/app.js only ever calls mmenu() going INTO mobile width. Going back
+ * out, mmenu doesn't offer a clean teardown (no destroy() in this
+ * build), and it restructures .nested-nav deeply enough (panels are
+ * position:absolute, its own theming vars, etc.) that fighting it back
+ * to a normal Bootstrap sidebar via CSS alone doesn't hold up — every
+ * layer fixed exposes another one underneath. js/app.js instead reloads
+ * the page on that transition once mmenu has actually been initialised,
+ * which is simple and guaranteed-correct. This media query just hides
+ * the button immediately (belt-and-braces for the instant before that
+ * reload lands) rather than leaving it visible in the meantime.
+ */
+@media (min-width: 992px) {
+  #mobile-menu-button {
+    display: none !important;
+  }
 }

@@ -164,6 +164,8 @@
         }
       };
 
+      var api = null;
+
       function initMobileMenu() {
         if (initialised) {
           return;
@@ -183,7 +185,7 @@
         $icon[0].removeAttribute('aria-hidden');
 
         $nav.mmenu(config, options);
-        var api = $nav.data('mmenu');
+        api = $nav.data('mmenu');
 
         $icon.on('click', function () {
           api.open();
@@ -205,6 +207,19 @@
       $(window).on('resize.ipamMobileMenu', function () {
         if (document.documentElement.clientWidth < 992) {
           initMobileMenu();
+        }
+        else if (api) {
+          // Resized back up past the breakpoint after mmenu was actually
+          // initialised. mmenu doesn't offer a clean teardown (no
+          // destroy() in this build), and it restructures .nested-nav
+          // deeply enough — panels are position:absolute, its own
+          // theming, etc. — that trying to force it back into a normal
+          // Bootstrap sidebar via CSS doesn't hold up (confirmed: every
+          // layer fixed exposed another one underneath). A reload is
+          // simple and guaranteed-correct for a transition real users
+          // hit rarely (resizing an actual browser window across the
+          // breakpoint, not just rotating a phone).
+          window.location.reload();
         }
       });
       $(window).trigger('resize.ipamMobileMenu');
