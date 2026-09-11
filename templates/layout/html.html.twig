@@ -75,9 +75,12 @@
       color: #ffffff;
     }
   </style>
-    {# Maintained directly by site admins outside of Drupal's asset
-       aggregation, so it must stay last and outside the css-placeholder. #}
-    <link rel="stylesheet" href="{{ ipam_overrides_css }}?v={{ ipam_overrides_css_v }}">
+    {% if ipam_custom_css %}
+      {# Entered by the web team via Appearance > Settings > ipam
+         ("Custom CSS"). Kept last and outside the css-placeholder so it
+         always wins over every library-loaded stylesheet above. #}
+      <style>{{ ipam_custom_css|raw }}</style>
+    {% endif %}
   </head>
   <body{{ attributes.addClass(body_classes) }}>
     <!-- Google Tag Manager (noscript) -->

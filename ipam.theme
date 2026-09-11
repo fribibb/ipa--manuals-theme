@@ -34,6 +34,14 @@ function ipam_form_system_theme_settings_alter(&$form, \Drupal\Core\Form\FormSta
     '#description' => t('Show the auto-generated breadcrumb trail (built from the sidebar navigation) above content pages.'),
     '#default_value' => theme_get_setting('ipam_breadcrumbs_enabled') ?? TRUE,
   ];
+
+  $form['ipam_custom_css'] = [
+    '#type' => 'textarea',
+    '#title' => t('Custom CSS'),
+    '#description' => t('CSS entered here is output in a &lt;style&gt; tag at the end of &lt;head&gt;, after every other stylesheet, so it always wins without needing a cache clear. Replaces the old overrides.css symlink. Only trusted staff with access to this settings form should have "Administer themes" permission, since this renders unescaped.'),
+    '#rows' => 20,
+    '#default_value' => theme_get_setting('ipam_custom_css') ?? '',
+  ];
 }
 
 /**
@@ -85,14 +93,16 @@ function ipam_preprocess_html(&$variables) {
     }
   }
 
-  // overrides.css is maintained directly by site admins (it's a symlink to
-  // a file outside the codebase). It's deliberately NOT part of a Drupal
-  // asset library so their edits are visible immediately, without needing
-  // an aggregated-CSS cache clear. The query string busts the *browser's*
-  // cache only when the file itself actually changes.
-  $overrides_path = \Drupal::theme()->getActiveTheme()->getPath() . '/overrides.css';
-  $variables['ipam_overrides_css'] = base_path() . $overrides_path;
-  $variables['ipam_overrides_css_v'] = file_exists($overrides_path) ? filemtime($overrides_path) : time();
+  // Custom CSS is entered by the web team via Appearance > Settings > ipam
+  // (see ipam_form_system_theme_settings_alter()) rather than a symlinked
+  // file outside the codebase — that depended on server-side symlinks the
+  // team can't manage themselves, and pointed at a file in Azure storage
+  // that isn't really "the theme's" to own. Output raw, un-filtered: this
+  // is CSS, not user content, and the settings form already requires the
+  // "Administer themes" permission to reach.
+  $variables['ipam_custom_css'] = theme_get_setting('ipam_custom_css') ?? '';
+  // So this rebuilds/invalidates on save without a manual cache clear.
+  $variables['#cache']['tags'][] = 'config:ipam.settings';
 
   if (theme_get_setting('ipam_breadcrumbs_enabled') ?? TRUE) {
     $variables['#attached']['library'][] = 'ipam/breadcrumbs';
