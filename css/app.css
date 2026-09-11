@@ -11047,6 +11047,7 @@ table {
     display: block;
     overflow: hidden; }
     .hp-tile a h2 {
+      font-weight: 700;
       position: absolute;
       color: #ffffff;
       top: 50%;
