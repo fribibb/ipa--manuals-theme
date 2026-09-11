@@ -11339,3 +11339,11 @@ body.manual-designsbeta .view-amended-reasons {
   padding-left: 1.5rem;
   padding-right: 1.5rem;
 }
+
+/**
+ * Remove trailing space under the last paragraph in any alert box, so
+ * the box doesn't end with extra empty-looking padding.
+ */
+div[class*="alert"] p:last-child {
+  margin-bottom: 0;
+}
