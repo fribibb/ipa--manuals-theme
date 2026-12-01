@@ -108,15 +108,23 @@
    * breakpoint, matching the layout/menu-mobile.scss breakpoint.
    */
   Drupal.behaviors.ipamMobileMenu = {
-    attach(context, settings) {
-      const navEls = once('ipam-mmenu', '.nested-nav', context);
-      if (navEls.length === 0) {
+    attach(context) {
+      const [nav] = once('ipam-mmenu', '.nested-nav', context);
+      if (!nav) {
         return;
       }
-      const $nav = $(navEls[0]);
+      const $nav = $(nav);
 
-      const $icon = $('#mobile-menu-button', context);
-      let initialised = false;
+      // The header button can sit outside Drupal's current attach context.
+      const $opener = $('#mobile-menu-button');
+      const [opener] = $opener;
+      if (!opener) {
+        return;
+      }
+
+      // Read the desktop form so both searches submit to the same manual.
+      const searchForm = document.querySelector('#header form');
+      const searchInput = searchForm?.querySelector('input[name]');
 
       const config = {
         extensions: {
@@ -125,21 +133,17 @@
         },
         setSelected: true,
         lazySubmenus: true,
-        offCanvas: {
-          position: 'bottom',
-          zposition: 'front',
-        },
-        keyboardNavigation: {
-          enable: true,
-          enhance: true,
-        },
+
+        // This mmenu version disables its keyboard add-on on touch devices.
+        keyboardNavigation: false,
         navbars: [
           {
             position: 'top',
-            content: ['searchfield'],
+            content: ['searchfield', 'close'],
           },
         ],
         searchfield: {
+          show: !!searchInput,
           showSubPanels: false,
           search: false,
         },
@@ -154,73 +158,187 @@
         searchfield: {
           form: {
             method: 'get',
-            action: '/search',
+            action: searchForm?.getAttribute('action') ?? '',
           },
           input: {
-            name: 'keywords',
+            name: searchInput?.name ?? 'keys',
           },
           submit: true,
         },
       };
 
       let api = null;
+      let cancelOpening = false;
+      let inertBackground = [];
 
-      function initMobileMenu() {
-        if (initialised) {
+      function setBackgroundInert(inert) {
+        inertBackground.forEach((element) => {
+          element.inert = inert;
+        });
+      }
+
+      // Recheck which controls are visible after the user switches panels.
+      function menuControls() {
+        return Array.from(nav.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')).filter(
+          (control) =>
+            control.tabIndex >= 0 &&
+            !control.disabled &&
+            control.getClientRects().length > 0 &&
+            !control.closest('[hidden], [aria-hidden="true"]'),
+        );
+      }
+
+      function closeMenu() {
+        // The opening class clears before mmenu resets its opened flag.
+        if (document.documentElement.classList.contains('mm-wrapper_opening')) {
+          api.close();
+        }
+      }
+
+      function requestClose() {
+        if ($opener.attr('aria-expanded') === 'true') {
+          closeMenu();
+        } else {
+          // Defer closing until mmenu finishes opening.
+          cancelOpening = true;
+        }
+      }
+
+      function menuKeydown(event) {
+        if (!$nav.hasClass('mm-menu_opened')) {
           return;
         }
-        initialised = true;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          requestClose();
+        } else if (event.key === 'Tab') {
+          // Stop mmenu's window handler from cancelling Tab on touch devices.
+          event.stopPropagation();
+          if (event.ctrlKey || event.metaKey || event.altKey) {
+            return;
+          }
+          event.preventDefault();
+          const controls = menuControls();
+          if (!controls.length) {
+            return;
+          }
+          const index = controls.indexOf(document.activeElement);
+          const next = event.shiftKey ? (index <= 0 ? controls.length : index) - 1 : (index + 1) % controls.length;
+          controls[next].focus();
+        }
+      }
 
-        $nav[0].removeAttribute('style');
-        $nav[0].removeAttribute('hidden');
+      function initMobileMenu() {
+        if (api) {
+          return;
+        }
 
-        // The button is `hidden`/`aria-hidden` by default in the markup
-        // (progressive enhancement: no JS, no button). It's a real,
-        // clickable control once mmenu is initialised, so both need to go
-        // — leaving aria-hidden on a focusable control is invalid ARIA and
-        // Chrome logs "Blocked aria-hidden on an element because its
-        // descendant retained focus" when it's clicked.
-        $icon[0].removeAttribute('hidden');
-        $icon[0].removeAttribute('aria-hidden');
+        nav.removeAttribute('style');
+        nav.removeAttribute('hidden');
 
+        // Wait for mmenu's panel ID before exposing the button.
         $nav.mmenu(config, options);
         api = $nav.data('mmenu');
-
-        $icon.on('click', function () {
-          api.open();
+        $nav.find('form.mm-searchfield a.mm-searchfield__btn').each(function () {
+          // A native submit button handles keyboard activation.
+          const button = document.createElement('button');
+          button.type = 'submit';
+          button.className = 'mm-btn mm-searchfield__btn ipam-search-submit';
+          button.setAttribute('aria-label', Drupal.t('Search'));
+          button.innerHTML =
+            '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+            '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
+          this.replaceWith(button);
         });
 
+        // A button lets Space activate mmenu's generated close control.
+        const closeLink = $nav.find('.mm-btn_close')[0];
+        const closeButton = document.createElement('button');
+        closeButton.type = 'button';
+        closeButton.className = closeLink.className;
+        closeButton.setAttribute('aria-label', Drupal.t('Close menu'));
+        closeButton.addEventListener('click', requestClose);
+        closeLink.replaceWith(closeButton);
+        $nav.attr({
+          tabindex: '-1',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': $opener.attr('aria-label'),
+        });
+        $opener.attr({
+          'aria-controls': nav.id,
+          'aria-expanded': 'false',
+        });
+
+        // The markup hides the opener until JavaScript initializes mmenu.
+        // Clear aria-hidden so screen readers can reach the button.
+        // Chrome warns when a button with aria-hidden holds focus.
+        $opener.removeAttr('hidden aria-hidden');
+
+        nav.addEventListener('keydown', menuKeydown, true);
+        opener.addEventListener('keydown', menuKeydown, true);
+        $opener.on('click', () => {
+          if ($nav.hasClass('mm-menu_opened')) {
+            requestClose();
+          } else {
+            api.open();
+          }
+        });
+
+        // Move focus before hiding the background, which contains the opener.
+        api.bind('open:start', function () {
+          nav.focus({ preventScroll: true });
+
+          // Include the toolbar, which sits outside the page wrapper.
+          inertBackground = $nav.siblings('.mm-page, #toolbar-administration').not('[inert]').get();
+          setBackgroundInert(true);
+        });
+
+        // Use menu events so ARIA also tracks keyboard and overlay closes.
         api.bind('open:finish', function () {
+          // The overlay may already have started closing during opening.
+          if (!document.documentElement.classList.contains('mm-wrapper_opening')) {
+            return;
+          }
+          if (cancelOpening) {
+            cancelOpening = false;
+            closeMenu();
+            return;
+          }
+          $opener.attr('aria-expanded', 'true');
+          (menuControls()[0] || nav).focus();
           setTimeout(function () {
-            $icon.addClass('is-active');
+            $opener.addClass('is-active');
           }, 100);
         });
 
         api.bind('close:finish', function () {
+          setBackgroundInert(false);
+          inertBackground = [];
+          cancelOpening = false;
+          $opener.attr('aria-expanded', 'false');
+          opener.focus({ preventScroll: true });
           setTimeout(function () {
-            $icon.removeClass('is-active');
+            $opener.removeClass('is-active');
           }, 100);
         });
       }
 
-      $(window).on('resize.ipamMobileMenu', function () {
-        if (document.documentElement.clientWidth < 992) {
+      const desktop = window.matchMedia('(min-width: 992px)');
+      function updateLayout() {
+        if (!desktop.matches) {
           initMobileMenu();
         } else if (api) {
-          // Resized back up past the breakpoint after mmenu was actually
-          // initialised. mmenu doesn't offer a clean teardown (no
-          // destroy() in this build), and it restructures .nested-nav
-          // deeply enough — panels are position:absolute, its own
-          // theming, etc. — that trying to force it back into a normal
-          // Bootstrap sidebar via CSS doesn't hold up (confirmed: every
-          // layer fixed exposed another one underneath). A reload is
-          // simple and guaranteed-correct for a transition real users
-          // hit rarely (resizing an actual browser window across the
-          // breakpoint, not just rotating a phone).
+          // mmenu moves the menu into absolutely positioned panels.
+          // This mmenu build has no teardown API.
+          // CSS alone cannot restore the original Bootstrap sidebar.
+          // Reload only when crossing to desktop with an initialized drawer.
           window.location.reload();
         }
-      });
-      $(window).trigger('resize.ipamMobileMenu');
+      }
+      desktop.addEventListener('change', updateLayout);
+      updateLayout();
     },
   };
 

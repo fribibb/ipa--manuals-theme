@@ -10,12 +10,14 @@
         </div>
 
         <div class="col-md-4">
-          <form action="{{ manual_root }}/search" class="input-group">
-            <input type="text" name="keys" class="form-control h-100" placeholder="Search" aria-label="Search" aria-describedby="search">
-            <button type="submit" role="button" aria-label="Search">
-              <i class="far fa-search"></i>
-            </button>
-          </form>
+          {% if manual_root != "/" %}
+            <form action="{{ manual_root }}/search" class="input-group">
+              <input type="text" name="keys" class="form-control h-100" placeholder="Search" aria-label="Search" aria-describedby="search">
+              <button type="submit" role="button" aria-label="Search">
+                <i class="far fa-search"></i>
+              </button>
+            </form>
+          {% endif %}
         </div>
 
         {# Button to clone in menu #}
@@ -25,7 +27,8 @@
                 type="button"
                 aria-hidden="true"
                 hidden
-                aria-controls="mobile-menu">
+                aria-controls="mobile-menu"
+                aria-label="{{ 'Mobile menu'|t }}">
           <span class="mobile-wrapper">
             <span class="label font-label">
               <span class="sr-only">Mobile</span>MENU

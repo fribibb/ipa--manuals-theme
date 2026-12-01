@@ -13262,7 +13262,7 @@ div.loading {
 /* stylelint-enable */
 
 @media (max-width: 991.98px) {
-  #mobile-menu-button {
+  #mobile-menu-button:not([hidden]) {
     display: block !important;
     position: absolute;
     right: 15px;

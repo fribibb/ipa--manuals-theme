@@ -6,7 +6,7 @@
   --mm-color-background-emphasis: #0d252c;
   --mm-color-background-highlight: #231f20;
   --mm-color-border: #0d252c;
-  --mm-color-text: $colour-black;
+  --mm-color-text: #fff;
   --mm-color-text-dimmed: #231f20;
   --mm-color-button: #fff;
 
@@ -41,13 +41,47 @@
 .mm-navbars_top {
   height: 55px;
 }
+
+.mm-navbars_top > .mm-navbar_has-btns {
+  padding-inline-start: 0;
+}
+
+.mm-btn_close {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.mm-btn_close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
 .mm-navbars_top .mm-searchfield__input input {
   background-color: #fff;
+  color: #000;
   height: 37px;
+  padding-right: 44px;
 }
 
 .mm-searchfield__btn {
   top: 5px;
+}
+
+.mm-searchfield__btn.ipam-search-submit {
+  align-items: center;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: #0d252c;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  right: 10px;
+}
+
+.ipam-search-submit:focus-visible {
+  outline: 2px solid #0d252c;
+  outline-offset: -4px;
 }
 
 .mm-navbar__title {
