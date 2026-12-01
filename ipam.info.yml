@@ -5,6 +5,10 @@ core: 8.x
 core_version_requirement: ^9 || ^10 || ^11
 base theme: bootstrap_barrio
 
+dependencies:
+  # The article templates use Twig Tweak to render amendment history.
+  - twig_tweak:twig_tweak
+
 libraries:
   - ipam/global-styling
   - ipam/global-js
