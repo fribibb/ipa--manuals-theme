@@ -11,13 +11,13 @@ See `docker-compose.yml` and `docker/` at the repo root (one level above
 ## No build step
 
 CSS/JS here are plain, hand-editable files (`css/app.css`, `js/app.js`,
-etc.) — there's no compiler to run and no `node_modules/` to install.
+etc.) — there's no compiler to run. Browser scripts use ES2020.
 `legacy-build/` holds the old webpack/node-sass toolchain and its SCSS/JS
 source, kept for historical reference only; nothing reads from it.
 
 ## Content this theme depends on but doesn't own
 
-Three separate things live *outside* this git repo and are stitched in via
+Three separate things live _outside_ this git repo and are stitched in via
 either a symlink or a Drupal config value. All three exist because parts of
 this site's content are managed by other systems (an Azure Function App, and
 site admins directly) that shouldn't need a code deploy to take effect.
@@ -73,7 +73,7 @@ as the last stylesheet in `<head>` so site admins could tweak CSS without a
 deploy. That had the same git-tracking problem as `nav/`, plus it lived in
 storage that wasn't really the theme's to own.
 
-It's now a **"Custom CSS" textarea** at *Appearance → Settings → ipam*,
+It's now a **"Custom CSS" textarea** at _Appearance → Settings → ipam_,
 stored in the `ipam.settings` config (`ipam_custom_css`) and rendered
 directly in a `<style>` tag at the end of `<head>` — see
 `ipam_preprocess_html()` in `ipam.theme` and `templates/layout/html.html.twig`.
@@ -97,3 +97,20 @@ force-track a symlink" rule as everything else on this list.
 - **Enable breadcrumbs** — toggles `js/breadcrumbs.js`, which builds
   `#breadcrumb-container` from `.nested-nav`. Defaults on.
 - **Custom CSS** — see above.
+
+## Coding standards and linting
+
+Use Docker for PHP, Composer and local containers. Use the Node version in
+`.nvmrc`. Run `npm ci` and `npm run composer -- install` to install the lint tools,
+then `npm run lint` to check the code or `npm run format` to format it.
+
+Run `npm run lint:conflicts` before and after changes or dependency installs.
+It checks ignored dependencies and Git metadata too. Review reported copies,
+save any differing contents outside the repo, and remove only confirmed
+duplicates while keeping the unnumbered originals. Keep conflict copies out
+of commits.
+
+Include regression coverage for behaviour changes. Where practical, verify
+that the new check fails against the original code in a disposable local
+fixture. Use read-only requests for production checks. See
+[theme tests](tests/README.md) for how to run them.

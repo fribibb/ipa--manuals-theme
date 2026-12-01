@@ -13,34 +13,33 @@
  * way down. No template changes.
  */
 (function (Drupal, once) {
-
   'use strict';
 
   Drupal.behaviors.ipamToc = {
-    attach: function (context, settings) {
+    attach(context, settings) {
       once('ipam-toc-folder', 'a.folder', context).forEach(function (folderAnchor) {
-        var li = folderAnchor.parentElement;
+        const li = folderAnchor.parentElement;
         li.classList.add('toc-item-has-children');
-        var submenu = li.nextElementSibling;
+        const submenu = li.nextElementSibling;
 
         if (submenu) {
           submenu.style.display = 'none';
         }
 
-        var btn = document.createElement('button');
+        const btn = document.createElement('button');
         btn.className = 'toc-item-toggle';
-        btn.innerHTML = '<span class="fa fa-chevron-right fa-fw" aria-hidden="true"></span><span class="sr-only">toggle menu</span>';
+        btn.innerHTML =
+          '<span class="fa fa-chevron-right fa-fw" aria-hidden="true"></span><span class="sr-only">toggle menu</span>';
         btn.setAttribute('aria-expanded', 'false');
         folderAnchor.insertAdjacentElement('afterend', btn);
 
         btn.addEventListener('click', function () {
-          var isHidden = submenu.style.display === 'none';
+          const isHidden = submenu.style.display === 'none';
           if (isHidden) {
             submenu.style.display = '';
             btn.classList.add('open');
             btn.setAttribute('aria-expanded', 'true');
-          }
-          else {
+          } else {
             submenu.style.display = 'none';
             btn.classList.remove('open');
             btn.setAttribute('aria-expanded', 'false');
@@ -50,7 +49,7 @@
       });
 
       once('ipam-toc-trail', '.nested-nav', context).forEach(function (nav) {
-        var url = window.location.pathname.replace(/\/$/, '');
+        const url = window.location.pathname.replace(/\/$/, '');
 
         nav.querySelectorAll('a').forEach(function (anchor) {
           if (anchor.getAttribute('href') !== url) {
@@ -58,24 +57,24 @@
           }
 
           anchor.classList.add('active');
-          var node = anchor.parentElement;
+          let node = anchor.parentElement;
 
           while (node) {
-            var tag = node.tagName.toLowerCase();
+            const tag = node.tagName.toLowerCase();
 
             if (tag === 'li') {
               node.classList.add('in-active-trail');
 
-              var parentElementLi = node.parentElement && node.parentElement.previousElementSibling;
+              const parentElementLi = node.parentElement && node.parentElement.previousElementSibling;
               if (parentElementLi && parentElementLi.tagName && parentElementLi.tagName.toLowerCase() === 'li') {
                 parentElementLi.classList.add('has-active-children');
-                var activeButton = parentElementLi.querySelector('button.toc-item-toggle');
+                const activeButton = parentElementLi.querySelector('button.toc-item-toggle');
                 if (activeButton) {
                   activeButton.classList.add('open');
                 }
               }
 
-              var nextSibling = node.nextElementSibling;
+              const nextSibling = node.nextElementSibling;
               if (nextSibling && nextSibling.tagName.toLowerCase() === 'ul') {
                 nextSibling.style.display = '';
               }
@@ -85,8 +84,7 @@
                   el.classList.add('active');
                 }
               });
-            }
-            else if (tag === 'ul') {
+            } else if (tag === 'ul') {
               node.classList.add('in-active-trail');
               node.style.display = '';
             }
@@ -98,7 +96,6 @@
           }
         });
       });
-    }
+    },
   };
-
 })(Drupal, once);

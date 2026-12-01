@@ -1,8 +1,8 @@
 /* ---------- Color Module Styles ----------- */
 
 body {
-  color: #3b3b3b;
   background: #292929;
+  color: #3b3b3b;
 }
 
 #page,
@@ -87,7 +87,6 @@ a:active,
   color: #fffeff;
 }
 
-
 /* ---------- Color Form ----------- */
 
 [dir="rtl"] .color-form .color-palette {
@@ -100,6 +99,6 @@ a:active,
 }
 
 [dir="rtl"] .color-form .color-palette .lock {
-  right: -20px;
   left: 0;
+  right: -20px;
 }

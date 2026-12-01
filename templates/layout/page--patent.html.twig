@@ -70,88 +70,86 @@
 #}
 {% block content %}
 
-        {% include  directory ~ '/templates/_includes/header.html.twig' %}
-        {% if page.highlighted %}
-            <div class="highlighted">
-                <aside class="{{ container }} section clearfix" role="complementary">
-                    {{ page.highlighted }}
-                </aside>
-            </div>
-        {% endif %}
-        {% if page.featured_top %}
-            {% block featured %}
-                <div class="featured-top">
-                    <aside class="featured-top__inner section {{ container }} clearfix" role="complementary">
-                        {{ page.featured_top }}
-                    </aside>
-                </div>
-            {% endblock %}
-        {% endif %}
-        <div id="main-wrapper" class="layout-main-wrapper clearfix {% if not is_front %} container {% endif %}">
-            {% if page.content_header %}
-                {% if banner_bg_image %}
-                    <div id="content-header" class="content-header" style="background-image: url(/{{ directory }}/assets/images/{{ banner_bg_image }})">
-                        <div class="{{ container }}">
-                            {{ page.title }}
-                            {{ page.content_header }}
-                        </div>
-                    </div>
-                {% endif %}
-            {% endif %}
-            {% if page.back_link %}
-                <div id="content-back-link" class="content-back-link">
-                    <div class="{{ container }}">
-                        {{ page.back_link }}
-                    </div>
-                </div>
-            {% endif %}
-
-                <div id="main" class="{{ container }}">
-                    {{ page.breadcrumb }}
-                    <div class="row row-offcanvas row-offcanvas-left clearfix">
-                        <main{{ content_attributes }}>
-                            <section class="section">
-                                <a id="main-content" tabindex="-1"></a>
-                                <div class="row mt-5">
-                                    <div class="col-lg-3 nested-nav">
-                                        {% include  directory ~ '/templates/_includes/nav/menu_patent.html' %}
-                                    </div>
-                                    <div class="col-lg-9">
-                                      {% if deleted == true %}
-                                        {% include  directory ~ '/templates/_includes/deleted.html.twig' %}
-                                      {% else %}
-                                        <div id="breadcrumb-container"><span class="sr-only">Breadcrumbs</span></div>
-                                        {{ page.content }}
-                                      {% endif %}
-                                      {{ drupal_view('amended_reasons', 'block_1', guid) }}
-                                    </div>
-                                </div>
-
-                            </section>
-                        </main>
-
-                    </div>
-                </div>
-                {% if page.content_footer %}
-                    {{ page.content_footer }}
-                {% endif %}
-
-                {% if page.flyout %}
-                <div class="container flyout-container">
-                    <a href="#" class="close-link">Close</a>
-                    {{ page.flyout }}
-                </div>
-                {% endif %}
-<a href="#main-wrapper" id="button-top" class="back-to-top">Back to top</a>
-
+  {% include directory ~ "/templates/_includes/header.html.twig" %}
+  {% if page.highlighted %}
+    <div class="highlighted">
+      <aside class="{{ container }} section clearfix" role="complementary">
+        {{ page.highlighted }}
+      </aside>
+    </div>
+  {% endif %}
+  {% if page.featured_top %}
+    {% block featured %}
+      <div class="featured-top">
+        <aside class="featured-top__inner section {{ container }} clearfix" role="complementary">
+          {{ page.featured_top }}
+        </aside>
+      </div>
+    {% endblock %}
+  {% endif %}
+  <div id="main-wrapper" class="layout-main-wrapper clearfix {% if not is_front %} container {% endif %}">
+    {% if page.content_header %}
+      {% if banner_bg_image %}
+        <div id="content-header"
+             class="content-header"
+             style="background-image: url(/{{ directory }}/assets/images/{{ banner_bg_image }})">
+          <div class="{{ container }}">
+            {{ page.title }}
+            {{ page.content_header }}
+          </div>
         </div>
-
-        {% include  directory ~ '/templates/_includes/footer.html.twig' %}
-
-    {% if mobile_menu %}
-        {% apply spaceless %}
-            {{ mobile_menu }}
-        {% endapply %}
+      {% endif %}
     {% endif %}
+    {% if page.back_link %}
+      <div id="content-back-link" class="content-back-link">
+        <div class="{{ container }}">{{ page.back_link }}</div>
+      </div>
+    {% endif %}
+
+    <div id="main" class="{{ container }}">
+      {{ page.breadcrumb }}
+      <div class="row row-offcanvas row-offcanvas-left clearfix">
+        <main{{ content_attributes }}>
+          <section class="section">
+            <a id="main-content" tabindex="-1"></a>
+            <div class="row mt-5">
+              <div class="col-lg-3 nested-nav">{% include directory ~ "/templates/_includes/nav/menu_patent.html" %}</div>
+              <div class="col-lg-9">
+                {% if deleted == true %}
+                  {% include directory ~ "/templates/_includes/deleted.html.twig" %}
+                {% else %}
+                  <div id="breadcrumb-container"><span class="sr-only">Breadcrumbs</span></div>
+                  {{ page.content }}
+                {% endif %}
+                {{ drupal_view('amended_reasons', 'block_1', guid) }}
+              </div>
+            </div>
+
+          </section>
+        </main>
+
+      </div>
+    </div>
+    {% if page.content_footer %}
+      {{ page.content_footer }}
+    {% endif %}
+
+    {% if page.flyout %}
+      <div class="container flyout-container">
+        <a href="#" class="close-link">Close</a>
+        {{ page.flyout }}
+      </div>
+    {% endif %}
+    <a href="#main-wrapper" id="button-top" class="back-to-top">Back to top</a>
+
+  </div>
+
+  {% include directory ~ "/templates/_includes/footer.html.twig" %}
+
+  {% if mobile_menu %}
+    {% apply spaceless %}
+      {{ mobile_menu }}
+    {% endapply %}
+  {% endif %}
 
 {% endblock %}

@@ -8,15 +8,14 @@
  * ipam_preprocess_html() in ipam.theme).
  */
 (function (Drupal, once) {
-
   'use strict';
 
   Drupal.behaviors.ipamBreadcrumbs = {
-    attach: function (context, settings) {
+    attach(context, settings) {
       once('ipam-breadcrumbs', '#breadcrumb-container', context).forEach(function () {
         generateBreadcrumbs();
       });
-    }
+    },
   };
 
   function generateBreadcrumbs() {
@@ -54,7 +53,7 @@
     breadcrumbItems.push({
       title: currentLink.textContent.trim(),
       href: currentLink.getAttribute('href'),
-      isCurrent: true
+      isCurrent: true,
     });
 
     // Find the <li> containing the current link
@@ -70,7 +69,7 @@
       }
 
       // In this structure, the parent <li> is the previous sibling of the <ul>
-      let parentLi = parentUl.previousElementSibling;
+      const parentLi = parentUl.previousElementSibling;
 
       // Make sure it's an <li> element
       if (parentLi && parentLi.tagName === 'LI') {
@@ -79,7 +78,7 @@
           breadcrumbItems.unshift({
             title: parentLink.textContent.trim(),
             href: parentLink.getAttribute('href'),
-            isCurrent: false
+            isCurrent: false,
           });
         }
         currentLi = parentLi;
@@ -94,13 +93,13 @@
     if (homeLink && homeLink !== currentLink) {
       // Check if Home is not already in breadcrumbs
       const homeHref = homeLink.getAttribute('href');
-      const homeAlreadyAdded = breadcrumbItems.some(item => item.href === homeHref);
+      const homeAlreadyAdded = breadcrumbItems.some((item) => item.href === homeHref);
 
       if (!homeAlreadyAdded) {
         breadcrumbItems.unshift({
           title: homeLink.textContent.trim(),
           href: homeHref,
-          isCurrent: false
+          isCurrent: false,
         });
       }
     }
@@ -108,15 +107,17 @@
     const breadcrumbHtml = `
     <nav aria-label="breadcrumb">
       <ol class="breadcrumb">
-        ${breadcrumbItems.map((item) => {
-          if (item.isCurrent) {
-            return `<li class="breadcrumb-item active" aria-current="page">${item.title}</li>`;
-          } else {
-            return `<li class="breadcrumb-item">
+        ${breadcrumbItems
+          .map((item) => {
+            if (item.isCurrent) {
+              return `<li class="breadcrumb-item active" aria-current="page">${item.title}</li>`;
+            } else {
+              return `<li class="breadcrumb-item">
               <a title="${item.title}" href="${item.href}">${item.title}</a>
             </li>`;
-          }
-        }).join('\n        ')}
+            }
+          })
+          .join('\n        ')}
       </ol>
     </nav>
   `;
@@ -126,5 +127,4 @@
       breadcrumbContainer.innerHTML = breadcrumbHtml;
     }
   }
-
 })(Drupal, once);

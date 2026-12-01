@@ -70,97 +70,97 @@
 #}
 {% block content %}
 
+  {% include directory ~ "/templates/_includes/header.html.twig" %}
 
-        {% include  directory ~ '/templates/_includes/header.html.twig' %}
-
-        {% if page.highlighted %}
-            <div class="highlighted">
-                <aside class="{{ container }} section clearfix" role="complementary">
-                    {{ page.highlighted }}
-                </aside>
-            </div>
-        {% endif %}
-        {% if page.featured_top %}
-            {% block featured %}
-                <div class="featured-top">
-                    <aside class="featured-top__inner section {{ container }} clearfix" role="complementary">
-                        {{ page.featured_top }}
-                    </aside>
-                </div>
-            {% endblock %}
-        {% endif %}
-        <div id="main-wrapper" class="layout-main-wrapper clearfix {% if not is_front %} container {% endif %}">
-            {% if page.content_header %}
-                {% if banner_bg_image %}
-                    <div id="content-header" class="content-header" style="background-image: url(/{{ directory }}/assets/images/{{ banner_bg_image }})">
-                        <div class="{{ container }}">
-                            {{ page.title }}
-                            {{ page.content_header }}
-                        </div>
-                    </div>
-                {% endif %}
-            {% endif %}
-            {% if page.back_link %}
-                <div id="content-back-link" class="content-back-link">
-                    <div class="{{ container }}">
-                        {{ page.back_link }}
-                    </div>
-                </div>
-            {% endif %}
-
-                <div id="main" class="{{ container }}">
-                    {{ page.breadcrumb }}
-                    <div class="row row-offcanvas row-offcanvas-left clearfix">
-                        <main{{ content_attributes }}>
-                            <section class="section">
-                                <a id="main-content" tabindex="-1"></a>
-                                <div class="row">
-                                    <div class="mt-5">
-                                    <h1>Page not found</h1>
-                                        <p class="mt-3">Requested page not found. If you would like to submit feedback, please <a href="https://www.ipaustralia.gov.au/about-us/contact-us" target="_blank">contact us</a>.</p>
-                                    </div>
-                                </div>
-
-                            </section>
-                        </main>
-
-                    </div>
-                </div>
-                {% if page.content_footer %}
-                    {{ page.content_footer }}
-                {% endif %}
-
-                {% if page.flyout %}
-                <div class="container flyout-container">
-                    <a href="#" class="close-link">Close</a>
-                    {{ page.flyout }}
-                </div>
-                {% endif %}
-
+  {% if page.highlighted %}
+    <div class="highlighted">
+      <aside class="{{ container }} section clearfix" role="complementary">
+        {{ page.highlighted }}
+      </aside>
+    </div>
+  {% endif %}
+  {% if page.featured_top %}
+    {% block featured %}
+      <div class="featured-top">
+        <aside class="featured-top__inner section {{ container }} clearfix" role="complementary">
+          {{ page.featured_top }}
+        </aside>
+      </div>
+    {% endblock %}
+  {% endif %}
+  <div id="main-wrapper" class="layout-main-wrapper clearfix {% if not is_front %} container {% endif %}">
+    {% if page.content_header %}
+      {% if banner_bg_image %}
+        <div id="content-header"
+             class="content-header"
+             style="background-image: url(/{{ directory }}/assets/images/{{ banner_bg_image }})">
+          <div class="{{ container }}">
+            {{ page.title }}
+            {{ page.content_header }}
+          </div>
         </div>
+      {% endif %}
+    {% endif %}
+    {% if page.back_link %}
+      <div id="content-back-link" class="content-back-link">
+        <div class="{{ container }}">{{ page.back_link }}</div>
+      </div>
+    {% endif %}
 
-        <footer id="footer" style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #E5E8EC;">
-            <div class="container">
-                <h2 class="block-title"><strong>IP Australia</strong> | Delivering a world leading IP system</h2>
-
-                <ul class="menu nav">
-                    <li class="first leaf"><a href="https://www.ipaustralia.gov.au/about-us" target="_blank">About Us</a></li>
-                    <li class="leaf"><a href="https://www.ipaustralia.gov.au/about-us/contact-us" target="_blank">Contact us</a></li>
-                    <li class="leaf"><a href="https://www.ipaustralia.gov.au/about-us/about-this-site" target="_blank">About this site</a></li>
-                    <li class="leaf"><a href="https://www.ipaustralia.gov.au/about-us/about-this-site/disclaimer" target="_blank">Disclaimer</a></li>
-                    <li class="leaf"><a href="https://www.ipaustralia.gov.au/about-us/about-this-site/accessibility" target="_blank">Accessibility</a></li>
-                    <li class="leaf"><a href="https://www.ipaustralia.gov.au/about-us/about-this-site/copyright" target="_blank">Copyright</a></li>
-                    <li class="leaf"><a href="https://www.ipaustralia.gov.au/about-us/agency-overview/privacy-policy" target="_blank">Privacy</a></li>
-                </ul>
+    <div id="main" class="{{ container }}">
+      {{ page.breadcrumb }}
+      <div class="row row-offcanvas row-offcanvas-left clearfix">
+        <main{{ content_attributes }}>
+          <section class="section">
+            <a id="main-content" tabindex="-1"></a>
+            <div class="row">
+              <div class="mt-5">
+                <h1>Page not found</h1>
+                <p class="mt-3">Requested page not found. If you would like to submit feedback, please <a href="https://www.ipaustralia.gov.au/about-us/contact-us"
+                                                                                                          target="_blank">contact us</a>.</p>
+              </div>
             </div>
 
-            {{ page.footer_first }}
-        </footer>
+          </section>
+        </main>
 
-    {% if mobile_menu %}
-        {% apply spaceless %}
-            {{ mobile_menu }}
-        {% endapply %}
+      </div>
+    </div>
+    {% if page.content_footer %}
+      {{ page.content_footer }}
     {% endif %}
+
+    {% if page.flyout %}
+      <div class="container flyout-container">
+        <a href="#" class="close-link">Close</a>
+        {{ page.flyout }}
+      </div>
+    {% endif %}
+
+  </div>
+
+  <footer id="footer" style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #E5E8EC">
+    <div class="container">
+      <h2 class="block-title"><strong>IP Australia</strong> | Delivering a world leading IP system</h2>
+
+      <ul class="menu nav">
+        <li class="first leaf"><a href="https://www.ipaustralia.gov.au/about-us" target="_blank">About Us</a></li>
+        <li class="leaf"><a href="https://www.ipaustralia.gov.au/about-us/contact-us" target="_blank">Contact us</a></li>
+        <li class="leaf"><a href="https://www.ipaustralia.gov.au/about-us/about-this-site" target="_blank">About this site</a></li>
+        <li class="leaf"><a href="https://www.ipaustralia.gov.au/about-us/about-this-site/disclaimer" target="_blank">Disclaimer</a></li>
+        <li class="leaf"><a href="https://www.ipaustralia.gov.au/about-us/about-this-site/accessibility" target="_blank">Accessibility</a></li>
+        <li class="leaf"><a href="https://www.ipaustralia.gov.au/about-us/about-this-site/copyright" target="_blank">Copyright</a></li>
+        <li class="leaf"><a href="https://www.ipaustralia.gov.au/about-us/agency-overview/privacy-policy" target="_blank">Privacy</a></li>
+      </ul>
+    </div>
+
+    {{ page.footer_first }}
+  </footer>
+
+  {% if mobile_menu %}
+    {% apply spaceless %}
+      {{ mobile_menu }}
+    {% endapply %}
+  {% endif %}
 
 {% endblock %}

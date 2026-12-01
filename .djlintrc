@@ -1,0 +1,12 @@
+{
+  "profile": "nunjucks",
+  "indent": 2,
+  "max_line_length": 150,
+  "max_attribute_length": 120,
+  "max_blank_lines": 1,
+  "no_entity_formatting": true,
+  "no_function_formatting": true,
+  "no_set_formatting": true,
+  "custom_blocks": ["apply", "embed", "sandbox", "spaceless", "trans"],
+  "extend_exclude": ["templates/_includes/nav(/|$)", "templates/_includes/nav-fallback(/|$)"]
+}
