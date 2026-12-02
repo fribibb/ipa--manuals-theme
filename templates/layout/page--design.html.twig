@@ -112,10 +112,10 @@
       <div class="row row-offcanvas row-offcanvas-left clearfix">
         <main{{ content_attributes }}>
           <section class="section">
-            <a id="main-content" tabindex="-1"></a>
             <div class="row mt-5">
               <div class="col-lg-3 nested-nav">{% include directory ~ "/templates/_includes/nav/menu_design.html" %}</div>
               <div class="col-lg-9">
+                <a id="main-content" tabindex="-1"></a>
                 {% if deleted == true %}
                   {% include directory ~ "/templates/_includes/deleted.html.twig" %}
                 {% else %}
