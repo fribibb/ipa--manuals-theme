@@ -8,6 +8,8 @@
 use Drupal\node\NodeInterface;
 use Drupal\block\Entity\Block;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Form\EnforcedResponseException;
+use Drupal\Core\Routing\LocalRedirectResponse;
 
 /**
  * Implements hook_theme_suggestions_HOOK_alter().
@@ -70,11 +72,6 @@ function ipam_preprocess_block(&$variables) {
  * Implements hook_preprocess().
  */
 function ipam_preprocess(&$variables, $hook) {
-  if ($_SERVER['REQUEST_URI'] !== strtolower($_SERVER['REQUEST_URI'])) {
-    $lower = strtolower($_SERVER['REQUEST_URI']);
-    header("Location: $lower", TRUE, 301);
-    exit;
-  }
 
   try {
     $variables['is_front'] = \Drupal::service('path.matcher')->isFrontPage();
@@ -90,7 +87,25 @@ function ipam_preprocess(&$variables, $hook) {
  * Implements hook_preprocess_html().
  */
 function ipam_preprocess_html(&$variables) {
-  $path = \Drupal::requestStack()->getCurrentRequest()->getPathInfo();
+  $request = \Drupal::request();
+  $path = $request->getPathInfo();
+  if ($request->isMethodSafe() && $path !== strtolower($path)) {
+    // Preserve the raw query string, including case-sensitive values.
+    $target = $request->getUriForPath(strtolower($path));
+    $query = $request->server->get('QUERY_STRING', '');
+    if ($query !== '') {
+      $target .= '?' . $query;
+    }
+    $response = new LocalRedirectResponse($target, 301);
+
+    // Drupal's normalized query cache keys cannot preserve every raw query.
+    $response->getCacheableMetadata()->setCacheMaxAge(0);
+
+    // Carry destination to the canonical URL instead of following it here.
+    \Drupal::service('redirect_response_subscriber')->setIgnoreDestination();
+    throw new EnforcedResponseException($response);
+  }
+
   if ($path != '/') {
     $path = trim($path, '/');
     $args = explode('/', $path);
