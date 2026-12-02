@@ -117,6 +117,7 @@
               <div class="col-lg-9">
                 <a id="main-content" tabindex="-1"></a>
                 {% if deleted == true %}
+                  {{ page.content }}
                   {% include directory ~ "/templates/_includes/deleted.html.twig" %}
                 {% else %}
                   <div id="breadcrumb-container"></div>

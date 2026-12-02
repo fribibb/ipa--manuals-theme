@@ -116,7 +116,14 @@
             <a id="main-content" tabindex="-1"></a>
             <div class="row mt-5">
               <div class="col-lg-4 nested-nav">{% include directory ~ "/templates/_includes/nested-nav-test.html" %}</div>
-              <div class="col-lg-8">{{ page.content }}</div>
+              <div class="col-lg-8">
+                {% if deleted == true %}
+                  {{ page.content }}
+                  {% include directory ~ "/templates/_includes/deleted.html.twig" %}
+                {% else %}
+                  {{ page.content }}
+                {% endif %}
+              </div>
             </div>
 
           </section>

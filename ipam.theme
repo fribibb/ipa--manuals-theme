@@ -10,6 +10,8 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Extension\ThemeSettingsProvider;
 use Drupal\Core\Form\EnforcedResponseException;
 use Drupal\Core\Routing\LocalRedirectResponse;
+use Drupal\Core\Render\BubbleableMetadata;
+use Drupal\Core\Render\Element;
 
 /**
  * Implements hook_theme_suggestions_HOOK_alter().
@@ -149,7 +151,24 @@ function ipam_preprocess_page(&$variables) {
   if (($node = \Drupal::routeMatch()->getParameter('node')) && $node instanceof NodeInterface) {
     $variables['page_title'] = $node->label();
     $variables['guid'] = $node->hasField('field_guid') ? $node->get('field_guid')->value : '';
-    $variables['deleted'] = $node->hasField('field_deleted') && $node->get('field_deleted')->value === '1';
+
+    // Keep revision and editorial content visible for archived nodes.
+    $variables['deleted'] = \Drupal::routeMatch()->getRouteName() === 'entity.node.canonical' && $node->hasField('field_deleted') && $node->get('field_deleted')->value === '1';
+    if ($variables['deleted'] && isset($variables['page']['content'])) {
+      $content = &$variables['page']['content'];
+
+      // Keep the notice tied to changes to the article and the replaced blocks.
+      $metadata = BubbleableMetadata::createFromRenderArray($content)->addCacheableDependency($node);
+      foreach (Element::children($content) as $key) {
+        // Retain editorial blocks while replacing the article and title.
+        $plugin_id = $content[$key]['#plugin_id'] ?? '';
+        if ($key === 'system_main' || in_array($plugin_id, ['system_main_block', 'page_title_block'], TRUE)) {
+          $metadata = $metadata->merge(BubbleableMetadata::createFromRenderArray($content[$key]));
+          unset($content[$key]);
+        }
+      }
+      $metadata->applyTo($content);
+    }
   }
 }
 
