@@ -12,6 +12,24 @@
 (function ($, Drupal, once) {
   'use strict';
 
+  Drupal.behaviors.ipamBackToTop = {
+    attach(context) {
+      once('ipam-back-to-top', '#button-top', context).forEach((button) => {
+        let visible;
+        const update = () => {
+          const nextVisible = window.scrollY > 50;
+          if (nextVisible === visible) {
+            return;
+          }
+          visible = nextVisible;
+          button.style.display = visible ? 'block' : 'none';
+        };
+        window.addEventListener('scroll', update, { passive: true });
+        update();
+      });
+    },
+  };
+
   /**
    * Carousels (slick).
    */

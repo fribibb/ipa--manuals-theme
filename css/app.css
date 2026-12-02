@@ -12942,6 +12942,45 @@ div.loading {
   background-repeat: no-repeat;
 }
 
+#button-top {
+  background: #30aeb6;
+  bottom: 5vw;
+  box-shadow: -3px 3px #ccc;
+  color: #fff;
+  display: none;
+  padding: 1rem;
+  position: fixed;
+  right: 5vw;
+  z-index: 99;
+}
+#button-top:hover {
+  background: #25878e;
+  color: #fff;
+}
+body.manual-design #button-top {
+  background: #cbe8d0 !important;
+  color: #000 !important;
+}
+body.manual-design #button-top:hover {
+  background: #84c98f !important;
+  color: #000 !important;
+}
+body.manual-trademark #button-top {
+  background: #eb907f !important;
+  color: #000 !important;
+}
+body.manual-trademark #button-top:hover {
+  background: #de4326 !important;
+}
+body.manual-pbr #button-top {
+  background: #f7cf7e !important;
+  color: #000 !important;
+}
+body.manual-pbr #button-top:hover {
+  background: #f1ac1e !important;
+  color: #000 !important;
+}
+
 #header {
   background-color: #0d252c;
   border-bottom: 6px solid #e5e8ec;
