@@ -14883,3 +14883,11 @@ div[class*="alert"] p:last-child {
   outline: 2px solid #040c13;
   outline-offset: 2px;
 }
+
+@media screen {
+  .layout-without-sidebar main {
+    margin-block-end: 3rem;
+    margin-inline: auto;
+    max-width: 48rem;
+  }
+}

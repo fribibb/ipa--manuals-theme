@@ -88,7 +88,8 @@
       </div>
     {% endblock %}
   {% endif %}
-  <div id="main-wrapper" class="layout-main-wrapper clearfix {% if not is_front %} container {% endif %}">
+  <div id="main-wrapper"
+       class="layout-main-wrapper layout-without-sidebar clearfix {% if not is_front %} container {% endif %}">
     {% if page.content_header %}
       {% if banner_bg_image %}
         <div id="content-header"
@@ -115,8 +116,7 @@
           <section class="section">
             <a id="main-content" tabindex="-1"></a>
             <div class="row mt-5">
-              <div class="col-lg-4 nested-nav">{% include directory ~ "/templates/_includes/nested-nav-test.html" %}</div>
-              <div class="col-lg-8">
+              <div class="col-12">
                 {% if deleted == true %}
                   {{ page.content }}
                   {% include directory ~ "/templates/_includes/deleted.html.twig" %}

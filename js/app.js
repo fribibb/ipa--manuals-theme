@@ -314,7 +314,7 @@
   /**
    * Misc page behaviors: help flyout, external links, amended-reasons
    * view header. Nav folder toggling and active-trail expansion live in
-   * Drupal.behaviors.ipamToc below.
+   * Drupal.behaviors.ipamToc in js/toc.js.
    */
   Drupal.behaviors.ipamMisc = {
     attach(context, settings) {

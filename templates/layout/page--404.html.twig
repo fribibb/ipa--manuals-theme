@@ -88,7 +88,8 @@
       </div>
     {% endblock %}
   {% endif %}
-  <div id="main-wrapper" class="layout-main-wrapper clearfix {% if not is_front %} container {% endif %}">
+  <div id="main-wrapper"
+       class="layout-main-wrapper layout-without-sidebar clearfix {% if not is_front %} container {% endif %}">
     {% if page.content_header %}
       {% if banner_bg_image %}
         <div id="content-header"
@@ -114,11 +115,7 @@
           <section class="section">
             <a id="main-content" tabindex="-1"></a>
             <div class="row">
-              <div class="mt-5">
-                <h1>Page not found</h1>
-                <p class="mt-3">Requested page not found. If you would like to submit feedback, please <a href="https://www.ipaustralia.gov.au/about-us/contact-us"
-                                                                                                          target="_blank">contact us</a>.</p>
-              </div>
+              <div class="mt-5">{% include directory ~ "/templates/_includes/not-found.html.twig" %}</div>
             </div>
 
           </section>

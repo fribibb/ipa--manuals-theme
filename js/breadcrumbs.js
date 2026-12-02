@@ -2,129 +2,115 @@
  * @file
  * Builds the breadcrumb trail in #breadcrumb-container from .nested-nav.
  *
- * Moved out of an inline <script> that used to live at the bottom of
- * templates/_includes/footer.html.twig. Only attached when the theme's
- * "Enable breadcrumbs" setting is checked (see ipam.libraries.yml and
- * ipam_preprocess_html() in ipam.theme).
+ * Moved out of an inline script in templates/_includes/footer.html.twig.
+ * Only attached when the theme's "Enable breadcrumbs" setting is checked.
+ * See ipam.libraries.yml and ipam_preprocess_html() in ipam.theme.
  */
+
 (function (Drupal, once) {
   'use strict';
 
+  const trimTrailingSlashes = (path) => path.replace(/\/+$/, '');
+
   Drupal.behaviors.ipamBreadcrumbs = {
     attach(context, settings) {
-      once('ipam-breadcrumbs', '#breadcrumb-container', context).forEach(function () {
-        generateBreadcrumbs();
-      });
+      for (const container of once('ipam-breadcrumbs', '#breadcrumb-container', context)) {
+        generateBreadcrumbs(container, settings);
+      }
     },
   };
 
-  function generateBreadcrumbs() {
-    // Get current page URL
-    const currentPath = window.location.pathname;
-
-    // Find the navigation container
+  function generateBreadcrumbs(container, settings) {
+    // Find the navigation container.
     const navContainer = document.querySelector('.nested-nav');
     if (!navContainer) {
-      console.error('Navigation container not found');
       return;
     }
 
-    // Find all links in the navigation
-    const allLinks = navContainer.querySelectorAll('a');
-    let currentLink = null;
+    // Use the manual alias on direct node URLs and the current path elsewhere.
+    const currentPath = trimTrailingSlashes(settings?.ipam?.navigationPath ?? window.location.pathname);
 
-    // Find the link matching the current page
-    for (const link of allLinks) {
-      if (link.getAttribute('href') === currentPath) {
+    // Find the navigation link matching the current page.
+    let currentLink;
+    for (const link of navContainer.querySelectorAll('a[href]')) {
+      if (trimTrailingSlashes(link.getAttribute('href')) === currentPath) {
         currentLink = link;
         break;
       }
     }
-
     if (!currentLink) {
-      console.error('Current page not found in navigation');
       return;
     }
 
-    // Build breadcrumb trail by finding parent items
-    const breadcrumbItems = [];
+    // Start the breadcrumb trail with the current page.
+    const trail = [currentLink];
 
-    // Add current page
-    breadcrumbItems.push({
-      title: currentLink.textContent.trim(),
-      href: currentLink.getAttribute('href'),
-      isCurrent: true,
-    });
+    // Find the list item containing the current link.
+    let item = currentLink.closest('li');
 
-    // Find the <li> containing the current link
-    let currentLi = currentLink.closest('li');
+    // Walk up the containing lists to find parent items.
+    while (item?.parentElement?.tagName === 'UL') {
+      // Each submenu follows its parent list item as a sibling.
+      item = item.parentElement.previousElementSibling;
 
-    // Traverse up to find parent items
-    while (currentLi) {
-      // Find the <ul> that contains this <li>
-      const parentUl = currentLi.parentElement;
-
-      if (!parentUl || parentUl.tagName !== 'UL') {
+      // Stop when the list has no parent item.
+      if (item?.tagName !== 'LI') {
         break;
       }
-
-      // In this structure, the parent <li> is the previous sibling of the <ul>
-      const parentLi = parentUl.previousElementSibling;
-
-      // Make sure it's an <li> element
-      if (parentLi && parentLi.tagName === 'LI') {
-        const parentLink = parentLi.querySelector('a');
-        if (parentLink) {
-          breadcrumbItems.unshift({
-            title: parentLink.textContent.trim(),
-            href: parentLink.getAttribute('href'),
-            isCurrent: false,
-          });
-        }
-        currentLi = parentLi;
-      } else {
-        // No more parents found
-        break;
+      const parentLink = item.querySelector('a');
+      if (parentLink) {
+        trail.push(parentLink);
       }
     }
 
-    // Always add Home link at the beginning (first <li> in the nav)
+    // The first link in the menu is the manual home. Add it once.
     const homeLink = navContainer.querySelector('ul > li:first-child a');
-    if (homeLink && homeLink !== currentLink) {
-      // Check if Home is not already in breadcrumbs
+    if (homeLink) {
       const homeHref = homeLink.getAttribute('href');
-      const homeAlreadyAdded = breadcrumbItems.some((item) => item.href === homeHref);
-
-      if (!homeAlreadyAdded) {
-        breadcrumbItems.unshift({
-          title: homeLink.textContent.trim(),
-          href: homeHref,
-          isCurrent: false,
-        });
+      if (!trail.some((link) => link.getAttribute('href') === homeHref)) {
+        trail.push(homeLink);
       }
     }
-    // Generate breadcrumb HTML
-    const breadcrumbHtml = `
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
-        ${breadcrumbItems
-          .map((item) => {
-            if (item.isCurrent) {
-              return `<li class="breadcrumb-item active" aria-current="page">${item.title}</li>`;
-            } else {
-              return `<li class="breadcrumb-item">
-              <a title="${item.title}" href="${item.href}">${item.title}</a>
-            </li>`;
-            }
-          })
-          .join('\n        ')}
-      </ol>
-    </nav>
-  `;
 
-    const breadcrumbContainer = document.querySelector('#breadcrumb-container');
-    if (breadcrumbContainer && breadcrumbItems.length > 1) {
-      breadcrumbContainer.innerHTML = breadcrumbHtml;
+    if (trail.length < 2) {
+      return;
     }
+
+    // Generate the breadcrumb markup with the manual home first.
+    const nav = document.createElement('nav');
+    nav.setAttribute('aria-label', 'breadcrumb');
+    const list = document.createElement('ol');
+    list.className = 'breadcrumb';
+    for (const source of trail.reverse()) {
+      const li = document.createElement('li');
+      li.className = 'breadcrumb-item';
+      const title = source.textContent.trim();
+      if (source === currentLink) {
+        li.classList.add('active');
+        li.setAttribute('aria-current', 'page');
+        li.textContent = title;
+      } else {
+        const link = document.createElement('a');
+        link.textContent = title;
+        link.title = title;
+        const href = source.getAttribute('href');
+
+        // Allow only local or HTTP(S) links from menu fragments.
+        if (href) {
+          try {
+            const url = new URL(href, window.location.href);
+            if (url.protocol === 'http:' || url.protocol === 'https:') {
+              link.href = url.href;
+            }
+          } catch {
+            // Keep malformed navigation links as readable text.
+          }
+        }
+        li.appendChild(link);
+      }
+      list.appendChild(li);
+    }
+    nav.appendChild(list);
+    container.replaceChildren(nav);
   }
 })(Drupal, once);

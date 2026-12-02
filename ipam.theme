@@ -12,6 +12,7 @@ use Drupal\Core\Form\EnforcedResponseException;
 use Drupal\Core\Routing\LocalRedirectResponse;
 use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\Core\Render\Element;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
  * Implements hook_theme_suggestions_HOOK_alter().
@@ -22,7 +23,31 @@ function ipam_theme_suggestions_page_alter(&$suggestions, $variables) {
     $path = trim($path, '/');
     $args = explode('/', $path);
     $suggestions[] = 'page__' . $args[0];
+    $manual = _ipam_manual_context();
+    if ($manual !== '' && $manual !== $args[0]) {
+      $suggestions[] = 'page__' . $manual;
+    }
   }
+}
+
+/**
+ * Resolves manual URLs first, then canonical articles outside a manual prefix.
+ */
+function _ipam_manual_context() {
+  $prefix = explode('/', trim(\Drupal::request()->getPathInfo(), '/'))[0];
+  if (in_array($prefix, ['design', 'patent', 'pbr', 'trademark', 'patent-beta'], TRUE)) {
+    return $prefix;
+  }
+
+  $route = \Drupal::routeMatch();
+  $node = $route->getParameter('node');
+  if ($route->getRouteName() === 'entity.node.canonical' && $node instanceof NodeInterface && $node->hasField('field_manual')) {
+    $manual = $node->get('field_manual')->value;
+    if (in_array($manual, ['design', 'patent', 'pbr', 'trademark'], TRUE)) {
+      return $manual;
+    }
+  }
+  return '';
 }
 
 /**
@@ -84,9 +109,32 @@ function ipam_preprocess_html(&$variables) {
   if ($path != '/') {
     $path = trim($path, '/');
     $args = explode('/', $path);
-    $variables["ipam_class"] = 'manual-' . $args[0];
+    $manual = _ipam_manual_context();
+    $variables["ipam_class"] = 'manual-' . ($manual ?: $args[0]);
     if ($args[0] == 'patentbeta') {
       $variables["ipam_class"] = 'manual-patent';
+    }
+
+    $route = \Drupal::routeMatch();
+    $node = $route->getParameter('node');
+    if ($manual !== '' && $manual !== $args[0] && $route->getRouteName() === 'entity.node.canonical' && $node instanceof NodeInterface && !$node->isNew()) {
+      // Numeric node URLs need the canonical alias to match the manual's links.
+      $url = $node->toUrl('canonical')->setAbsolute(FALSE)->toString(TRUE);
+      $parts = parse_url($url->getGeneratedUrl());
+      $navigation_path = $parts['path'] ?? '';
+      $decoded_path = rawurldecode($navigation_path);
+
+      // Validate the decoded alias before sharing its original path.
+      if (!isset($parts['scheme']) && !isset($parts['host']) && str_starts_with($navigation_path, '/') && !str_starts_with($decoded_path, '//') && !str_contains($decoded_path, '\\') && !preg_match('~(?:^|/)\.{1,2}(?:/|$)|[\x00-\x1f\x7f]~', $decoded_path)) {
+        $variables['#attached']['drupalSettings']['ipam']['navigationPath'] = $navigation_path;
+
+        // Alias and language changes must refresh the path used by the browser.
+        BubbleableMetadata::createFromRenderArray($variables)
+          ->merge($url)
+          ->addCacheTags(['route_match'])
+          ->addCacheableDependency($node)
+          ->applyTo($variables);
+      }
     }
   }
 
@@ -114,41 +162,49 @@ function ipam_preprocess_page(&$variables) {
   $variables['#cache']['contexts'][] = 'url.path.is_front';
 
   // Set the name of the manual.
-  $path = \Drupal::requestStack()->getCurrentRequest()->getPathInfo();
   $variables['manual_name'] = 'Manual of Practice and Procedure';
   $variables['manual_root'] = '/';
-  if ($path != '/') {
-    $path = trim($path, '/');
-    $args = explode('/', $path);
-    switch ($args[0]) {
-      case 'design':
-        $variables['manual_name'] = 'Designs Examiners\' Manual of Practice and Procedure';
-        $variables['manual_root'] = '/design';
-        break;
+  $manual = _ipam_manual_context();
+  switch ($manual) {
+    case 'design':
+      $variables['manual_name'] = 'Designs Examiners\' Manual of Practice and Procedure';
+      $variables['manual_root'] = '/design';
+      break;
 
-      case 'patent-beta':
-        $variables['manual_name'] = 'Patent Manual of Practice and Procedure Beta';
-        $variables['manual_root'] = '/patent-beta';
-        break;
+    case 'patent-beta':
+      $variables['manual_name'] = 'Patent Manual of Practice and Procedure Beta';
+      $variables['manual_root'] = '/patent-beta';
+      break;
 
-      case 'trademark':
-        $variables['manual_name'] = 'Trade Marks Manual of Practice and Procedure';
-        $variables['manual_root'] = '/trademark';
-        break;
+    case 'trademark':
+      $variables['manual_name'] = 'Trade Marks Manual of Practice and Procedure';
+      $variables['manual_root'] = '/trademark';
+      break;
 
-      case 'pbr':
-        $variables['manual_name'] = 'Plant breeder\'s rights (PBR) Manual of Practice and Procedure';
-        $variables['manual_root'] = '/pbr';
-        break;
+    case 'pbr':
+      $variables['manual_name'] = 'Plant breeder\'s rights (PBR) Manual of Practice and Procedure';
+      $variables['manual_root'] = '/pbr';
+      break;
 
-      case 'patent':
-        $variables['manual_name'] = 'Patent Manual of Practice and Procedure';
-        $variables['manual_root'] = '/patent';
-        break;
-    }
+    case 'patent':
+      $variables['manual_name'] = 'Patent Manual of Practice and Procedure';
+      $variables['manual_root'] = '/patent';
+      break;
   }
 
-  if (($node = \Drupal::routeMatch()->getParameter('node')) && $node instanceof NodeInterface) {
+  $node = \Drupal::routeMatch()->getParameter('node');
+  $route = \Drupal::routeMatch()->getRouteName();
+  $empty_error_page = $route === 'entity.node.canonical' && $node instanceof NodeInterface && $node->hasField('body') && $node->get('body')->isEmpty();
+  $exception = \Drupal::request()->attributes->get('exception');
+  if ($manual !== '' && ($route === 'system.404' || $empty_error_page) && $exception instanceof HttpExceptionInterface && $exception->getStatusCode() === 404) {
+    // Manual layouts retain their navigation instead of using page--404.
+    $variables['page']['content']['ipam_not_found'] = [
+      '#type' => 'inline_template',
+      '#template' => '{% include "@ipam/_includes/not-found.html.twig" %}',
+    ];
+  }
+
+  if ($node instanceof NodeInterface) {
     $variables['page_title'] = $node->label();
     $variables['guid'] = $node->hasField('field_guid') ? $node->get('field_guid')->value : '';
 

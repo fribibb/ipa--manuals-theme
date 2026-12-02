@@ -2,95 +2,66 @@
  * @file
  * Sidebar table-of-contents behavior for .nested-nav.
  *
- * Ported from a prototype (scripts.js/toc.css/variables.css). Replaces the
- * old behavior where clicking a folder link sometimes navigated and
- * sometimes just toggled its submenu. Now the link always navigates and a
- * dedicated toggle button (inserted here, not in the Twig template) always
- * toggles the submenu.
+ * Ported from a prototype in scripts.js, toc.css and variables.css.
+ * Folder links used to switch between navigating and toggling the submenu.
+ * The link now navigates and JavaScript adds a separate toggle button.
  *
- * Assumes the existing menu markup: a folder's <li> is immediately
- * followed by a sibling <ul> submenu (not nested inside the <li>), all the
- * way down. No template changes.
+ * At every level, a folder's <li> is followed by its <ul> as a sibling.
  */
 (function (Drupal, once) {
   'use strict';
 
+  function setExpanded(submenu, button, expanded) {
+    submenu.style.display = expanded ? '' : 'none';
+    button?.classList.toggle('open', expanded);
+    button?.setAttribute('aria-expanded', String(expanded));
+  }
+
   Drupal.behaviors.ipamToc = {
     attach(context, settings) {
-      once('ipam-toc-folder', 'a.folder', context).forEach(function (folderAnchor) {
-        const li = folderAnchor.parentElement;
-        li.classList.add('toc-item-has-children');
+      once('ipam-toc-folder', '.nested-nav a.folder', context).forEach(function (anchor) {
+        const li = anchor.parentElement;
         const submenu = li.nextElementSibling;
-
-        if (submenu) {
-          submenu.style.display = 'none';
+        if (submenu?.tagName !== 'UL') {
+          return;
         }
-
-        const btn = document.createElement('button');
-        btn.className = 'toc-item-toggle';
-        btn.innerHTML =
-          '<span class="fa fa-chevron-right fa-fw" aria-hidden="true"></span><span class="sr-only">toggle menu</span>';
-        btn.setAttribute('aria-expanded', 'false');
-        folderAnchor.insertAdjacentElement('afterend', btn);
-
-        btn.addEventListener('click', function () {
-          const isHidden = submenu.style.display === 'none';
-          if (isHidden) {
-            submenu.style.display = '';
-            btn.classList.add('open');
-            btn.setAttribute('aria-expanded', 'true');
-          } else {
-            submenu.style.display = 'none';
-            btn.classList.remove('open');
-            btn.setAttribute('aria-expanded', 'false');
-          }
-          folderAnchor.classList.toggle('active');
+        li.classList.add('toc-item-has-children');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'toc-item-toggle';
+        button.setAttribute('aria-label', 'Toggle ' + anchor.textContent.trim());
+        button.innerHTML = '<span class="fa fa-chevron-right fa-fw" aria-hidden="true"></span>';
+        anchor.insertAdjacentElement('afterend', button);
+        setExpanded(submenu, button, false);
+        button.addEventListener('click', function () {
+          setExpanded(submenu, button, submenu.style.display === 'none');
         });
       });
 
       once('ipam-toc-trail', '.nested-nav', context).forEach(function (nav) {
-        const url = window.location.pathname.replace(/\/$/, '');
-
+        const path = (settings?.ipam?.navigationPath ?? window.location.pathname).replace(/\/$/, '');
         nav.querySelectorAll('a').forEach(function (anchor) {
-          if (anchor.getAttribute('href') !== url) {
+          if ((anchor.getAttribute('href') ?? '').replace(/\/$/, '') !== path) {
             return;
           }
-
           anchor.classList.add('active');
           let node = anchor.parentElement;
-
-          while (node) {
-            const tag = node.tagName.toLowerCase();
-
-            if (tag === 'li') {
-              node.classList.add('in-active-trail');
-
-              const parentElementLi = node.parentElement && node.parentElement.previousElementSibling;
-              if (parentElementLi && parentElementLi.tagName && parentElementLi.tagName.toLowerCase() === 'li') {
-                parentElementLi.classList.add('has-active-children');
-                const activeButton = parentElementLi.querySelector('button.toc-item-toggle');
-                if (activeButton) {
-                  activeButton.classList.add('open');
-                }
+          while (node && node !== nav) {
+            node.classList.add('in-active-trail');
+            if (node.tagName === 'LI') {
+              const submenu = node.nextElementSibling;
+              if (submenu?.tagName === 'UL') {
+                setExpanded(submenu, node.querySelector('.toc-item-toggle'), true);
               }
-
-              const nextSibling = node.nextElementSibling;
-              if (nextSibling && nextSibling.tagName.toLowerCase() === 'ul') {
-                nextSibling.style.display = '';
-              }
-
-              node.querySelectorAll(':scope > a, :scope > button').forEach(function (el) {
-                if (el.tagName.toLowerCase() === 'a') {
-                  el.classList.add('active');
-                }
-              });
-            } else if (tag === 'ul') {
-              node.classList.add('in-active-trail');
-              node.style.display = '';
             }
-
-            if (node.classList.contains('nested-nav')) {
-              break;
+            if (node.tagName === 'UL') {
+              const parent = node.previousElementSibling;
+              if (parent?.tagName === 'LI') {
+                parent.classList.add('has-active-children');
+                setExpanded(node, parent.querySelector('.toc-item-toggle'), true);
+              } else {
+                node.style.display = '';
+              }
             }
             node = node.parentElement;
           }

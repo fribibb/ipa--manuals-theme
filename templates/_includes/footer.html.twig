@@ -1,7 +1,9 @@
 <footer id="footer">
-  <div class="container disclaimer">
-    <p>This document is controlled. Its accuracy can only be guaranteed when viewed electronically.</p>
-  </div>
+  {% if manual_root != "/" %}
+    <div class="container disclaimer">
+      <p>This document is controlled. Its accuracy can only be guaranteed when viewed electronically.</p>
+    </div>
+  {% endif %}
   <div class="container">
     <h2 class="block-title"><strong>IP Australia</strong> | Delivering a world leading IP system</h2>
 
