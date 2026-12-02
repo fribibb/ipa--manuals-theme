@@ -35,6 +35,7 @@ global-js:
     js/vendor/jquery.mmenu.all.js: {}
     js/app.js: {}
     js/toc.js: {}
+    js/tables.js: {}
   dependencies:
     - core/jquery
     - core/once

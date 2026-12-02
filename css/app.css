@@ -15139,3 +15139,14 @@ body.manual-designsbeta .view-amended-reasons input:checked ~ .view-content {
 div[class*="alert"] p:last-child {
   margin-bottom: 0;
 }
+
+/* Keep wide content tables within the page while preserving their table layout. */
+.ipam-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.ipam-table-scroll:focus-visible {
+  outline: 2px solid #040c13;
+  outline-offset: 2px;
+}
