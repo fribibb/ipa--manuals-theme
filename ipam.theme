@@ -146,17 +146,8 @@ function ipam_preprocess_page(&$variables) {
   }
 
   if (($node = \Drupal::routeMatch()->getParameter('node')) && $node instanceof NodeInterface) {
-    $variables['guid'] = '';
-    $variables['deleted'] = '';
-    $variables['page_title'] = $node->title->value;
-
-    if ($node->field_guid) {
-      $variables['guid'] = $node->field_guid->value;
-    }
-    if ($node->field_guid) {
-      if ($node->field_deleted->value === '1') {
-        $variables['deleted'] = TRUE;
-      }
-    }
+    $variables['page_title'] = $node->label();
+    $variables['guid'] = $node->hasField('field_guid') ? $node->get('field_guid')->value : '';
+    $variables['deleted'] = $node->hasField('field_deleted') && $node->get('field_deleted')->value === '1';
   }
 }
