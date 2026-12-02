@@ -30,7 +30,6 @@ global-js:
   # for unaggregated CSS.
   header: false
   js:
-    js/vendor/slick.min.js: {}
     js/vendor/modaal.min.js: {}
     js/vendor/jquery.mmenu.all.js: {}
     js/app.js: {}
