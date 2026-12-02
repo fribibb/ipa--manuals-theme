@@ -40,7 +40,6 @@ global-js:
     - core/once
     - core/drupal
     - core/drupalSettings
-    - ipam/datepicker
 
 # Builds #breadcrumb-container from .nested-nav (js/breadcrumbs.js).
 # NOT part of global-js — only attached when the theme's "Enable
@@ -62,9 +61,9 @@ datepicker:
     theme:
       /modules/contrib/jquery_ui/assets/vendor/jquery.ui/themes/base/core.css: {}
       /modules/contrib/jquery_ui/assets/vendor/jquery.ui/themes/base/datepicker.css: {}
+      /modules/contrib/jquery_ui/assets/vendor/jquery.ui/themes/base/theme.css: {}
   js:
     /modules/contrib/jquery_ui/assets/vendor/jquery.ui/ui/version.js: {}
-    /modules/contrib/jquery_ui/assets/vendor/jquery.ui/ui/widget.js: {}
     /modules/contrib/jquery_ui/assets/vendor/jquery.ui/ui/keycode.js: {}
     /modules/contrib/jquery_ui/assets/vendor/jquery.ui/ui/widgets/datepicker.js: {}
   dependencies:

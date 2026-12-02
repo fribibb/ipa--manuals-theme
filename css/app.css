@@ -12847,6 +12847,17 @@ form .ui-datepicker-trigger {
   width: 20px;
 }
 
+form button.ui-datepicker-trigger {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+form button.ui-datepicker-trigger img {
+  display: block;
+  height: 20px;
+  width: 20px;
+}
+
 div.loading {
   background-color: rgb(35, 31, 32, 0.9);
   height: 100%;
@@ -14600,7 +14611,7 @@ body.path-frontpage #footer .disclaimer {
   color: #5cab8c;
   font-size: 24px;
   margin-top: 3rem;
-  text-align: center;
+  text-align: left;
 }
 .view-patent-manual-of-practice-and-procedure .help-link {
   color: #0d252c;

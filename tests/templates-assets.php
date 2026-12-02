@@ -46,6 +46,9 @@ foreach (Yaml::parseFile($path . '/ipam.libraries.yml') as $name => $library) {
     $files += $group;
   }
   foreach ($files as $file => $options) {
+    if ($name === 'datepicker' && str_ends_with($file, '/ui/widget.js')) {
+      throw new RuntimeException('The datepicker library includes the unused Widget Factory.');
+    }
     if (preg_match('@^(?:https?:)?//@', $file)) {
       continue;
     }
