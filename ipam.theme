@@ -6,7 +6,6 @@
  */
 
 use Drupal\node\NodeInterface;
-use Drupal\block\Entity\Block;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Form\EnforcedResponseException;
 use Drupal\Core\Routing\LocalRedirectResponse;
@@ -45,42 +44,6 @@ function ipam_form_system_theme_settings_alter(&$form, FormStateInterface $form_
     '#rows' => 20,
     '#default_value' => theme_get_setting('ipam_custom_css') ?? '',
   ];
-}
-
-/**
- * Implements hook_form_system_theme_settings_alter() for settings form.
- *
- * Replace Barrio setting options with subtheme ones.
- *
- * Example on how to alter theme settings form
- */
-function ipam_preprocess_block(&$variables) {
-  try {
-    $variables['is_front'] = \Drupal::service('path.matcher')->isFrontPage();
-  }
-  catch (Exception $e) {
-    $variables['is_front'] = FALSE;
-  }
-  $block_id = $variables['elements']['#id'];
-  $block = Block::load($block_id);
-
-  // Add region as variable.
-  $variables['region'] = $block->getRegion();
-}
-
-/**
- * Implements hook_preprocess().
- */
-function ipam_preprocess(&$variables, $hook) {
-
-  try {
-    $variables['is_front'] = \Drupal::service('path.matcher')->isFrontPage();
-  }
-  catch (Exception $e) {
-    $variables['is_front'] = FALSE;
-  }
-  // Ensure the cache varies correctly (new in Drupal 8.3).
-  $variables['#cache']['contexts'][] = 'url.path.is_front';
 }
 
 /**
@@ -135,8 +98,8 @@ function ipam_preprocess_html(&$variables) {
  * Implements hook_preprocess_page().
  */
 function ipam_preprocess_page(&$variables) {
-  // Enable wrapper by default.
-  $variables['add_content_outer_wrap'] = TRUE;
+  // Only page templates vary their layout by the core-provided front-page flag.
+  $variables['#cache']['contexts'][] = 'url.path.is_front';
 
   // Set the name of the manual.
   $path = \Drupal::requestStack()->getCurrentRequest()->getPathInfo();
