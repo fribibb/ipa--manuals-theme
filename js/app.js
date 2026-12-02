@@ -330,12 +330,18 @@
         });
       });
 
-      once(
-        'ipam-misc-extlink',
-        "a:not([href^='#']):not([href^='/']):not([href^='node/']):not([href=''])",
-        context,
-      ).forEach(function (el) {
-        el.setAttribute('target', '_blank');
+      const { origin } = window.location;
+
+      // Leave links with an explicit target alone, even when it is empty.
+      once('ipam-misc-extlink', 'a[href]:not([target])', context).forEach((link) => {
+        // The browser resolves relative links against the page's base URL.
+        const { protocol } = link;
+        if ((protocol === 'http:' || protocol === 'https:') && link.origin !== origin) {
+          link.target = '_blank';
+
+          // Keep other rel values and block access through window.opener.
+          link.relList.add('noopener');
+        }
       });
 
       once('ipam-misc-amended', '.view-amended-reasons', context).forEach(function (el) {
