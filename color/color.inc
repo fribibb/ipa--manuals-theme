@@ -5,6 +5,10 @@
  * Lists available colors and color schemes for the Bootstrap Barrio theme.
  */
 
+use Drupal\Core\Extension\ThemeSettingsProvider;
+
+// The Color module reads this variable from the include.
+// phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UnusedVariable
 $info = [
   // Available colors and color labels used in theme.
   'fields' => [
@@ -115,7 +119,7 @@ $info = [
   ],
 
   // Preview files.
-  'preview_library' => 'bootstrap_barrio_subtheme/color.preview',
+  'preview_library' => 'ipam/color.preview',
   'preview_html' => 'color/preview.html',
 
   // Attachments.
@@ -123,7 +127,9 @@ $info = [
     'drupalSettings' => [
       'color' => [
         // Put the logo path into JavaScript for the live preview.
-        'logo' => theme_get_setting('logo.url', 'bootstrap_barrio_subtheme'),
+        'logo' => \Drupal::hasService(ThemeSettingsProvider::class)
+          ? \Drupal::service(ThemeSettingsProvider::class)->getSetting('logo.url', 'ipam')
+          : theme_get_setting('logo.url', 'ipam'),
       ],
     ],
   ],

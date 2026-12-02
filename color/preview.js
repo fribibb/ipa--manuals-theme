@@ -7,67 +7,52 @@
 (function ($, Drupal, drupalSettings) {
   Drupal.color = {
     logoChanged: false,
-    callback: function callback(context, settings, $form) {
+    callback(context, settings, $form) {
+      const $preview = $form.find('.color-preview');
+      if (!$preview.length) {
+        return;
+      }
+
+      const $palette = $form.find('.js-color-palette');
+      const paletteColor = (name) => $palette.find(`input[name="palette[${name}]"]`).val();
+
       // Change the logo to the real one.
       if (!this.logoChanged) {
-        $('.color-preview .color-preview-logo img').attr('src', drupalSettings.color.logo);
+        $preview.find('.color-preview-logo img').attr('src', drupalSettings.color.logo);
         this.logoChanged = true;
       }
 
       // Remove the logo if the setting is toggled off.
       if (drupalSettings.color.logo === null) {
-        $('div').remove('.color-preview-logo');
+        $preview.find('.color-preview-logo').remove();
       }
 
-      const $colorPreview = $form.find('.color-preview');
-      const $colorPalette = $form.find('.js-color-palette');
+      const text = '.color-preview-page-title, .color-preview-main h2, .preview-content';
 
       // Solid background.
-      $colorPreview.css('backgroundColor', $colorPalette.find('input[name="palette[bg]"]').val());
+      $preview.css('background-color', paletteColor('bg'));
 
       // Text preview.
-      $colorPreview
-        .find('.color-preview-page-title, .color-preview-main h2, .color-preview .preview-content')
-        .css('color', $colorPalette.find('input[name="palette[text]"]').val());
-      $colorPreview
-        .find('.color-preview-content a')
-        .css('color', $colorPalette.find('input[name="palette[link]"]').val());
-      $colorPreview
-        .find('.preview-button')
-        .css('background-color', $colorPalette.find('input[name="palette[button]"]').val());
-      $colorPreview
-        .find('.preview-button')
-        .css('border-color', $colorPalette.find('input[name="palette[button]"]').val());
-      $colorPreview.find('.preview-button').hover(
-        function () {
-          $(this).css('background-color', $colorPalette.find('input[name="palette[buttonhover]"]').val());
-        },
-        function () {
-          $(this).css('background-color', $colorPalette.find('input[name="palette[button]"]').val());
-        },
-      );
+      $preview.find(text).css('color', paletteColor('text'));
+      $preview.find('.color-preview-content a').css('color', paletteColor('link'));
+      $preview.find('.preview-button').css({
+        '--preview-button-color': paletteColor('button'),
+        '--preview-button-hover': paletteColor('buttonhover'),
+      });
 
       // Sidebar block.
-      const $colorPreviewBlock = $colorPreview.find('.color-preview-sidebar .color-preview-block');
-      $colorPreviewBlock.css('background-color', $colorPalette.find('input[name="palette[sidebar]"]').val());
-      $colorPreviewBlock.css('border-color', $colorPalette.find('input[name="palette[sidebarborders]"]').val());
+      $preview.find('.color-preview-sidebar .color-preview-block').css({
+        'background-color': paletteColor('sidebar'),
+        'border-color': paletteColor('sidebarborders'),
+      });
 
       // Footer wrapper background.
-      $colorPreview
-        .find('.color-preview-footer-wrapper')
-        .css('background-color', $colorPalette.find('input[name="palette[footer]"]').val());
+      $preview.find('.color-preview-footer-wrapper').css('background-color', paletteColor('footer'));
 
       // Colour the header sections that replaced the old gradient.
-      $colorPreview
-        .find('.color-preview-header-top')
-        .css('background-color', $colorPalette.find('input[name="palette[top]"]').val());
-      $colorPreview
-        .find('.color-preview-header')
-        .css('background-color', $colorPalette.find('input[name="palette[bottom]"]').val());
-
-      $colorPreview
-        .find('.color-preview-site-name')
-        .css('color', $colorPalette.find('input[name="palette[titleslogan]"]').val());
+      $preview.find('.color-preview-header-top').css('background-color', paletteColor('top'));
+      $preview.find('.color-preview-header').css('background-color', paletteColor('bottom'));
+      $preview.find('.color-preview-site-name').css('color', paletteColor('titleslogan'));
     },
   };
 })(jQuery, Drupal, drupalSettings);

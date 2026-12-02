@@ -7,6 +7,7 @@
 
 use Drupal\node\NodeInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Extension\ThemeSettingsProvider;
 use Drupal\Core\Form\EnforcedResponseException;
 use Drupal\Core\Routing\LocalRedirectResponse;
 
@@ -34,15 +35,15 @@ function ipam_form_system_theme_settings_alter(&$form, FormStateInterface $form_
     '#type' => 'checkbox',
     '#title' => t('Enable breadcrumbs'),
     '#description' => t('Show the auto-generated breadcrumb trail (built from the sidebar navigation) above content pages.'),
-    '#default_value' => theme_get_setting('ipam_breadcrumbs_enabled') ?? TRUE,
+    '#default_value' => _ipam_theme_setting('ipam_breadcrumbs_enabled') ?? TRUE,
   ];
 
   $form['ipam_custom_css'] = [
     '#type' => 'textarea',
     '#title' => t('Custom CSS'),
-    '#description' => t('CSS entered here is output in a &lt;style&gt; tag at the end of &lt;head&gt;, after every other stylesheet, so it always wins without needing a cache clear. Replaces the old overrides.css symlink. Only trusted staff with access to this settings form should have "Administer themes" permission, since this renders unescaped.'),
+    '#description' => t('CSS entered here is output in a &lt;style&gt; tag at the end of &lt;head&gt;, after every other stylesheet, without needing a manual cache clear; normal CSS specificity rules still apply. Replaces the old overrides.css symlink. Only trusted staff with access to this settings form should have "Administer themes" permission, since this renders unescaped.'),
     '#rows' => 20,
-    '#default_value' => theme_get_setting('ipam_custom_css') ?? '',
+    '#default_value' => _ipam_theme_setting('ipam_custom_css') ?? '',
   ];
 }
 
@@ -94,11 +95,11 @@ function ipam_preprocess_html(&$variables) {
   // that isn't really "the theme's" to own. Output raw, un-filtered: this
   // is CSS, not user content, and the settings form already requires the
   // "Administer themes" permission to reach.
-  $variables['ipam_custom_css'] = theme_get_setting('ipam_custom_css') ?? '';
+  $variables['ipam_custom_css'] = _ipam_theme_setting('ipam_custom_css') ?? '';
   // So this rebuilds/invalidates on save without a manual cache clear.
   $variables['#cache']['tags'][] = 'config:ipam.settings';
 
-  if (theme_get_setting('ipam_breadcrumbs_enabled') ?? TRUE) {
+  if (_ipam_theme_setting('ipam_breadcrumbs_enabled') ?? TRUE) {
     $variables['#attached']['library'][] = 'ipam/breadcrumbs';
   }
 }
@@ -150,4 +151,24 @@ function ipam_preprocess_page(&$variables) {
     $variables['guid'] = $node->hasField('field_guid') ? $node->get('field_guid')->value : '';
     $variables['deleted'] = $node->hasField('field_deleted') && $node->get('field_deleted')->value === '1';
   }
+}
+
+/**
+ * Reads a theme setting using the current API or the legacy core fallback.
+ *
+ * @param string $name
+ *   The setting name.
+ * @param string|null $theme
+ *   The theme name, or NULL for the active theme.
+ *
+ * @return mixed
+ *   The resolved setting value.
+ */
+function _ipam_theme_setting($name, $theme = NULL) {
+  if (\Drupal::hasService(ThemeSettingsProvider::class)) {
+    return \Drupal::service(ThemeSettingsProvider::class)->getSetting($name, $theme);
+  }
+
+  // Older Drupal 11 releases use the function instead.
+  return theme_get_setting($name, $theme);
 }

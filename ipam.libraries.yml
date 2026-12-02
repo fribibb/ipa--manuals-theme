@@ -68,3 +68,15 @@ datepicker:
     /modules/contrib/jquery_ui/assets/vendor/jquery.ui/ui/widgets/datepicker.js: {}
   dependencies:
     - core/jquery
+
+# Retained Color module preview; attached only by color/color.inc.
+color.preview:
+  css:
+    theme:
+      color/preview.css: {}
+  js:
+    color/preview.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/drupalSettings

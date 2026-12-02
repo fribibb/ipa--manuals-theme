@@ -92,12 +92,9 @@
 }
 
 .preview-button {
-  border: 1px solid transparent;
-  border-bottom-color: transparent;
-  border-left-color: transparent;
+  background-color: var(--preview-button-color, transparent);
+  border: 1px solid var(--preview-button-color, transparent);
   border-radius: 0.25rem;
-  border-right-color: transparent;
-  border-top-color: transparent;
   color: white !important;
   display: inline-block;
   font-size: 1rem;
@@ -118,6 +115,10 @@
   user-select: none;
   vertical-align: middle;
   white-space: nowrap;
+}
+
+.preview-button:hover {
+  background-color: var(--preview-button-hover, var(--preview-button-color, transparent));
 }
 
 .color-preview-sidebar,

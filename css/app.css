@@ -13013,9 +13013,13 @@ body.manual-pbr #button-top:hover {
 }
 #header .site-logo img {
   border-right: 1px solid #fff;
+  /* Keep the existing logo slot and fit the crest without stretching. */
+  box-sizing: content-box;
   height: 66px;
+  object-fit: contain;
+  object-position: left center;
   padding-right: 1rem;
-  width: auto;
+  width: 281px;
 }
 #header .site-logo span {
   color: #fff;
