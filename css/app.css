@@ -13747,7 +13747,7 @@ body.manual-design .view-amended-reasons input:checked + label::after {
   transform: rotate(90deg);
 }
 body.manual-design .view-amended-reasons input:checked ~ .view-content {
-  max-height: 100vh;
+  max-height: none;
   padding: 1em;
 }
 
@@ -13936,7 +13936,7 @@ body.manual-patent .view-amended-reasons input:checked + label::after {
   transform: rotate(90deg);
 }
 body.manual-patent .view-amended-reasons input:checked ~ .view-content {
-  max-height: 100vh;
+  max-height: none;
   padding: 1em;
 }
 
@@ -14125,7 +14125,7 @@ body.manual-trademark .view-amended-reasons input:checked + label::after {
   transform: rotate(90deg);
 }
 body.manual-trademark .view-amended-reasons input:checked ~ .view-content {
-  max-height: 100vh;
+  max-height: none;
   padding: 1em;
 }
 
@@ -14314,7 +14314,7 @@ body.manual-pbr .view-amended-reasons input:checked + label::after {
   transform: rotate(90deg);
 }
 body.manual-pbr .view-amended-reasons input:checked ~ .view-content {
-  max-height: 100vh;
+  max-height: none;
   padding: 1em;
 }
 
@@ -14818,7 +14818,7 @@ body.manual-designsbeta .view-amended-reasons input:checked + label::after {
   transform: rotate(90deg);
 }
 body.manual-designsbeta .view-amended-reasons input:checked ~ .view-content {
-  max-height: 100vh;
+  max-height: none;
   padding: 1em;
 }
 
@@ -14873,6 +14873,17 @@ body.manual-designsbeta .view-amended-reasons input:checked ~ .view-content {
  */
 div[class*="alert"] p:last-child {
   margin-bottom: 0;
+}
+
+/* Collapsed history links must leave keyboard navigation and the accessibility tree. */
+.view-amended-reasons input[type="checkbox"]:not(:checked) ~ .view-content {
+  display: none;
+}
+
+/* The checkbox remains keyboard-accessible while the visible label is styled. */
+.view-amended-reasons input:focus-visible + label {
+  outline: 2px solid #040c13;
+  outline-offset: -3px;
 }
 
 /* Keep wide content tables within the page while preserving their table layout. */

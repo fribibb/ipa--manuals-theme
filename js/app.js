@@ -346,8 +346,14 @@
 
       once('ipam-misc-amended', '.view-amended-reasons', context).forEach(function (el) {
         const $view = $(el);
-        $view.prepend("<input type='checkbox' id='chck1'>");
-        $view.find('.view-header').replaceWith('<label for="chck1" class="mt-3 h4">Amended Reasons</label>');
+        $view.prepend('<input type="checkbox" id="ipam-amended-reasons">');
+        $view.find('.view-header').replaceWith(
+          $('<label>', {
+            for: 'ipam-amended-reasons',
+            class: 'mt-3 h4',
+            text: Drupal.t('Amended Reasons'),
+          }),
+        );
       });
     },
   };
