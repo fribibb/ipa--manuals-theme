@@ -15,8 +15,9 @@ use TwigCsFixer\Rules\Whitespace\TrailingSpaceRule;
 use TwigCsFixer\Standard\Twig;
 
 // The mounted menus and their bundled snapshots are generated HTML.
+// Skip the mounted directory because it can point outside the theme.
 return (new Config('IPAM'))
-  ->setFinder((new Finder())->in(__DIR__ . '/templates')->exclude(['_includes/nav', '_includes/nav-fallback']))
+  ->setFinder((new Finder())->in(__DIR__ . '/templates')->exclude(['_includes/nav']))
   ->setRuleset((new Ruleset())
     ->addStandard(new Twig())
     ->addRule(new IndentRule(2))

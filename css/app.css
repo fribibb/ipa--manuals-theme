@@ -13074,8 +13074,10 @@ body.manual-pbr #button-top:hover {
   #mobile-menu-button .hamburger-inner::after {
     background-color: #fff;
   }
+
+  /* Keep header search available until the mobile drawer is ready. */
   #navbar-main,
-  header form {
+  #header:has(#mobile-menu-button:not([hidden])) form {
     display: none !important;
   }
 }

@@ -113,8 +113,17 @@
         <main{{ content_attributes }}>
           <section class="section">
             <div class="row mt-5">
-              <div class="col-lg-3 nested-nav">{% include directory ~ "/templates/_includes/nav/menu_design.html" %}</div>
-              <div class="col-lg-9">
+              {% set navigation %}
+                {% include [
+                  directory ~ "/templates/_includes/nav/menu_design.html",
+                  directory ~ "/templates/_includes/nav-fallback/menu_design.html"
+                ] ignore missing %}
+              {% endset %}
+              {% set has_navigation = navigation|trim is not empty %}
+              {% if has_navigation %}
+                <div class="col-lg-3 nested-nav">{{ navigation }}</div>
+              {% endif %}
+              <div class="{{ has_navigation ? 'col-lg-9' : 'col-12' }}">
                 <a id="main-content" tabindex="-1"></a>
                 {% if deleted == true %}
                   {{ page.content }}

@@ -4,36 +4,32 @@
 # On the real server, /mnt/drupal/nav is a mount kept fresh by an Azure
 # Function App with per-manual HTML nav fragments (menu_design.html,
 # menu_patent.html, etc.), included directly by the page--*.html.twig
-# templates. That path doesn't exist anywhere else (local dev, CI), so
-# this script links to it when present and falls back to the static
-# snapshot in nav-fallback/ (committed to git) otherwise.
+# templates. This script links to the mount when present. If a mounted menu
+# is unavailable (local dev, CI, or a missing file), the templates use the
+# static snapshot in nav-fallback/ (committed to Git).
 #
-# templates/_includes/nav is gitignored on purpose — see the theme
-# README. Run this script again any time you need to (re)create it;
-# nothing else manages this path.
+# templates/_includes/nav is gitignored on purpose. See the theme README.
+# Run this script again any time you need to (re)create the symlink.
 set -e
 
-SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
-THEME_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
+THEME_DIR=$(cd "$(dirname "$0")/.." && pwd)
 NAV_LINK="$THEME_DIR/templates/_includes/nav"
 NAV_TARGET="/mnt/drupal/nav"
 
-if [ -e "$NAV_LINK" ] || [ -L "$NAV_LINK" ]; then
-  rm -rf "$NAV_LINK"
+if [ -L "$NAV_LINK" ]; then
+  # Replace the link, even if broken, without touching its target's contents.
+  rm "$NAV_LINK"
+elif [ -e "$NAV_LINK" ]; then
+  # A real file or directory may contain content this script must not delete.
+  echo "Refusing to replace $NAV_LINK: move the existing file or directory first." >&2
+  exit 1
 fi
 
 if [ -d "$NAV_TARGET" ]; then
-  # Absolute on purpose: a real, system-wide mount point, unrelated to
-  # wherever this repo happens to be checked out.
+  # The absolute target is a system-wide mount and works wherever the repo
+  # happens to be checked out.
   ln -s "$NAV_TARGET" "$NAV_LINK"
   echo "templates/_includes/nav -> $NAV_TARGET"
 else
-  # Relative on purpose: this repo (and this symlink) may be bind-mounted
-  # into a container at a different absolute path than on the host, so an
-  # absolute target here would be dead from inside the container even
-  # though it resolves fine on the host. nav-fallback is a sibling of
-  # nav within this same directory, so no "../" here.
-  ln -s "nav-fallback" "$NAV_LINK"
-  echo "No $NAV_TARGET mount found."
-  echo "templates/_includes/nav -> nav-fallback/ (static snapshot, local dev only)"
+  echo "No $NAV_TARGET mount found. Manual pages will use available menu snapshots."
 fi

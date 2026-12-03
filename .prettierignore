@@ -7,7 +7,6 @@
 /legacy-build/
 # Externally generated navigation; mounted content may be a symlink.
 /templates/_includes/nav/
-/templates/_includes/nav-fallback/
 # Markup uses djLint; PHP and Twig expressions use Drupal/Twig CS fixers.
 /templates/**/*.html
 /templates/**/*.twig
