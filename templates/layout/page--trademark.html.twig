@@ -123,7 +123,7 @@
               {% if has_navigation %}
                 <div class="col-lg-3 nested-nav">{{ navigation }}</div>
               {% endif %}
-              <div class="{{ has_navigation ? 'col-lg-9' : 'col-12' }}">
+              <div class="{{ has_navigation ? 'col-lg-9' : 'col-12' }} manual-content">
                 <a id="main-content" tabindex="-1"></a>
                 {% if deleted == true %}
                   {{ page.content }}

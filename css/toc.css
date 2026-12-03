@@ -99,6 +99,24 @@
   width: 80%;
 }
 
+@media print {
+  .nested-nav,
+  .mm-wrapper__blocker {
+    display: none !important;
+  }
+
+  /* Let the article fill the space freed by the hidden print sidebar. */
+  .manual-content {
+    flex: 0 0 100%;
+    max-width: 100%;
+    transition: none;
+  }
+  .mm-slideout {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 .nested-nav.mm-menu li.toc-item-has-children button.toc-item-toggle {
   top: 0.25rem;
 }

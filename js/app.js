@@ -237,6 +237,10 @@
           setBackgroundInert(true);
         });
 
+        // Chromium derives tagged PDF content from the accessibility tree.
+        window.addEventListener('beforeprint', () => setBackgroundInert(false));
+        window.addEventListener('afterprint', () => setBackgroundInert(true));
+
         // Use menu events so ARIA also tracks keyboard and overlay closes.
         api.bind('open:finish', function () {
           // The overlay may already have started closing during opening.
@@ -268,7 +272,13 @@
       }
 
       const desktop = window.matchMedia('(min-width: 992px)');
+      const print = window.matchMedia('print');
+
       function updateLayout() {
+        // Print page widths must not initialise mmenu or reload the screen.
+        if (print.matches) {
+          return;
+        }
         if (!desktop.matches) {
           initMobileMenu();
         } else if (api) {
