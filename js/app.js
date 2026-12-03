@@ -304,8 +304,6 @@
       once('ipam-datepicker', 'input[id^=edit-field-date-amended-value]', context).forEach(function (el) {
         $(el).datepicker({
           dateFormat: 'yy-mm-dd',
-          altField: 'input[data-drupal-selector=edit-created]',
-          altFormat: 'yy/mm/dd 23:59:59',
           changeMonth: true,
           changeYear: true,
           showAnim: 'slideDown',
