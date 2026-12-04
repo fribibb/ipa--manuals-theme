@@ -18,7 +18,8 @@
     "lint:conflicts": "node scripts/check-conflict-copies.mjs",
     "prelint": "npm run lint:conflicts",
     "pretest": "npm run lint:conflicts",
-    "posttest": "npm run lint:conflicts"
+    "posttest": "npm run lint:conflicts",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -27,6 +28,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.7",
     "globals": "^17.14.0",
+    "husky": "^9.1.7",
     "prettier": "^3.10.1",
     "prettier-plugin-sh": "^0.20.2",
     "stylelint": "^18.0.0",

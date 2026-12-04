@@ -96,6 +96,9 @@ Use Docker for PHP, Composer and local containers. Use the Node version in
 `.nvmrc`. Run `npm ci` and `npm run composer -- install` to install the lint tools,
 then `npm run lint` to check the code or `npm run format` to format it.
 
+`npm ci` and `npm install` enable Git hooks automatically. The hooks run
+`npm run lint` before commits and `npm test` before pushes.
+
 Run `npm run lint:conflicts` before and after changes or dependency installs.
 It checks ignored dependencies and Git metadata too. Review reported copies,
 save any differing contents outside the repo, and remove only confirmed
