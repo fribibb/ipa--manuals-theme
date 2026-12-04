@@ -1,9 +1,37 @@
 {
-    "name": "invisigoth/ipa-manuals-theme",
+    "name": "fribibb/ipa--manuals-theme",
     "description": "Custom Drupal theme for the IP Australia Manuals site.",
     "type": "drupal-custom-theme",
     "license": "proprietary",
     "require": {
         "composer/installers": "^1.0 || ^2.0"
+    },
+    "config": {
+        "allow-plugins": {
+            "composer/installers": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        },
+        "platform": {
+            "php": "8.3.0"
+        }
+    },
+    "require-dev": {
+        "drupal/coder": "^9.0",
+        "vincentlanglet/twig-cs-fixer": "^4.1"
+    },
+    "scripts": {
+        "lint": [
+            "@lint:php",
+            "@lint:twig"
+        ],
+        "lint:php": "phpcs --standard=phpcs.xml.dist",
+        "lint:twig": "twig-cs-fixer lint --no-cache",
+        "test": "@php tests/run.php",
+        "format": [
+            "@format:php",
+            "@format:twig"
+        ],
+        "format:php": "phpcbf --standard=phpcs.xml.dist || test $? -eq 1",
+        "format:twig": "twig-cs-fixer lint --fix --no-cache"
     }
 }

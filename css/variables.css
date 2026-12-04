@@ -1,22 +1,25 @@
 :root {
-	/* font */
-	--ipa-font-headings:  	 	Montserrat;
-	--ipa-font-default:   		Roboto;
-	/* size */
-	--ipa-size-base:		 	18px;
-	--ipa-border-radius:     	4px;
-	/* spacing */
-	--ipa-letter-space:			-0.24px;
-	/* colour variables */
-	--ipa-color-white:			#ffffff;
-	--ipa-color-bg-navbar:      #373f46;
-	--ipa-color-heading:        #040c13;
-	--ipa-color-link:       	#040c13;
-	--ipa-color-body:           #64696a;
-	--ipa-color-accent--design: #84C98F;
-	--ipa-color-accent--patent: #30AEB6;
-	--ipa-color-accent--tm:     #DE4326;
-	--ipa-color-accent--pbr:    #F1AC1E;
-	--ipa-color-border: 		#E4E4EA;
-	--ipa-neutral-150:  		#F2F2F6;      
+  /* Font */
+  --ipa-font-headings: montserrat;
+  --ipa-font-default: roboto;
+
+  /* Size */
+  --ipa-size-base: 18px;
+  --ipa-border-radius: 4px;
+
+  /* Spacing */
+  --ipa-letter-space: -0.24px;
+
+  /* Colour variables */
+  --ipa-color-white: #fff;
+  --ipa-color-bg-navbar: #373f46;
+  --ipa-color-heading: #040c13;
+  --ipa-color-link: #040c13;
+  --ipa-color-body: #64696a;
+  --ipa-color-accent--design: #84c98f;
+  --ipa-color-accent--patent: #30aeb6;
+  --ipa-color-accent--tm: #de4326;
+  --ipa-color-accent--pbr: #f1ac1e;
+  --ipa-color-border: #e4e4ea;
+  --ipa-neutral-150: #f2f2f6;
 }

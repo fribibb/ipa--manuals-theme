@@ -1,0 +1,34 @@
+name: Theme CI
+
+on:
+  pull_request:
+    branches: [uat]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: theme-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Theme checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+        env:
+          HUSKY: 0
+      # Ubuntu 24.04 already includes PHP 8.3 and Composer.
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: composer lint
+      - run: npm run lint:assets
+      - run: npm test

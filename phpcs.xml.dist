@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="IPAM">
+  <description>Drupal coding standards and practice checks for maintained theme PHP and YAML.</description>
+  <arg name="extensions" value="php,theme,inc,yml"/>
+  <arg name="colors"/>
+  <file>ipam.theme</file>
+  <file>.twig-cs-fixer.php</file>
+  <file>color/color.inc</file>
+  <file>config</file>
+  <file>tests</file>
+  <file>ipam.info.yml</file>
+  <file>ipam.libraries.yml</file>
+  <rule ref="Drupal"/>
+  <rule ref="DrupalPractice"/>
+</ruleset>

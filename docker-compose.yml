@@ -1,0 +1,6 @@
+services:
+  php:
+    build: ./docker/php
+    working_dir: /app
+    volumes:
+      - .:/app

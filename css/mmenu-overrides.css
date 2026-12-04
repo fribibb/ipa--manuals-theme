@@ -6,43 +6,88 @@
   --mm-color-background-emphasis: #0d252c;
   --mm-color-background-highlight: #231f20;
   --mm-color-border: #0d252c;
-  --mm-color-text: $colour-black;
+  --mm-color-text: #fff;
   --mm-color-text-dimmed: #231f20;
-  --mm-color-button: #ffffff;
-  font-family: "montserratregular", sans-serif; }
+  --mm-color-button: #fff;
+
+  font-family: montserratregular, sans-serif;
+}
 
 .mm-listview {
-  padding-left: 0 !important; }
+  padding-left: 0 !important;
+}
 
 .mm-listitem {
-  color: #ffffff;
-  background-color: transparent !important; }
-  .mm-listitem li {
-    background-color: transparent !important;
-    width: 100%; }
-  .mm-listitem a {
-    font-weight: 700; }
+  background-color: transparent !important;
+  color: #fff;
+}
+.mm-listitem li {
+  background-color: transparent !important;
+  width: 100%;
+}
+.mm-listitem a {
+  font-weight: 700;
+}
 
-.mm-listitem:after {
+.mm-listitem::after {
+  border-color: #fff !important;
   left: 0;
-  border-color: #ffffff !important; }
+}
 
 .mm-navbar {
-  border-bottom: 2px solid #ffffff; }
+  border-bottom: 2px solid #fff;
+}
 
 .mm-navbars_top {
-  height: 55px; }
-  .mm-navbars_top .mm-searchfield__input input {
-    background-color: #ffffff;
-    height: 37px; }
+  height: 55px;
+}
+
+.mm-navbars_top > .mm-navbar_has-btns {
+  padding-inline-start: 0;
+}
+
+.mm-btn_close {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.mm-btn_close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+.mm-navbars_top .mm-searchfield__input input {
+  background-color: #fff;
+  color: #000;
+  height: 37px;
+  padding-right: 44px;
+}
 
 .mm-searchfield__btn {
-  top: 5px; }
+  top: 5px;
+}
+
+.mm-searchfield__btn.ipam-search-submit {
+  align-items: center;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: #0d252c;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  right: 10px;
+}
+
+.ipam-search-submit:focus-visible {
+  outline: 2px solid #0d252c;
+  outline-offset: -4px;
+}
 
 .mm-navbar__title {
-  color: #ffffff !important;
+  color: #fff !important;
+  font-weight: 700;
   text-transform: uppercase;
-  font-weight: 700; }
-
+}
 
 /*# sourceMappingURL=1-4c1e018d1b28a62f.css.map*/

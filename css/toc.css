@@ -1,34 +1,34 @@
 .nested-nav ul {
-    list-style: none;
+  list-style: none;
 }
 
 .nested-nav > ul > li {
-    position: relative;
-    border-left: 4px solid var(--ipa-color-border);
+  border-left: 4px solid var(--ipa-color-border);
+  position: relative;
 }
 
 .nested-nav > ul > li.has-active-children {
-    border-left-color: var(--ipa-color-heading);
-    background: var(--ipa-neutral-150);
-    border-bottom: 1px solid var(--ipa-color-border);
+  background: var(--ipa-neutral-150);
+  border-bottom: 1px solid var(--ipa-color-border);
+  border-left-color: var(--ipa-color-heading);
 }
 
 .nested-nav > ul > ul.in-active-trail {
-        margin-top: -1px;
+  margin-top: -1px;
 }
 
 .nested-nav > ul > ul {
-    border-left: 4px solid var(--ipa-color-border);
+  border-left: 4px solid var(--ipa-color-border);
 }
 
 .nested-nav > ul {
-    padding-left: 0;
+  padding-left: 0;
 }
 .nested-nav > ul li {
-    padding-bottom: .5rem;
-    padding-top: .5rem;
-    border-top: 1px solid var(--ipa-color-border);
-    padding-right: 2rem;
+  border-top: 1px solid var(--ipa-color-border);
+  padding-bottom: 0.5rem;
+  padding-right: 2rem;
+  padding-top: 0.5rem;
 }
 
 /* .node--type-article li { margin-bottom: 0.5rem; } (app.css) leaks into
@@ -36,49 +36,51 @@
    .node--type-article scope. Reset it specifically for those. */
 .nested-nav ul li,
 #breadcrumb-container li {
-    margin-bottom: 0;
+  margin-bottom: 0;
 }
 .nested-nav > ul > li:first-child {
-    border-top: none;
+  border-top: none;
 }
 .nested-nav ul li a {
-    font-size: 16px;
-    font-weight: 400;
-    color: var(--ipa-color-bg-navbar);
-    padding-left: 1.5rem;
-    display: inline-block;
+  color: var(--ipa-color-bg-navbar);
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 400;
+  padding-left: 1.5rem;
 }
 .nested-nav ul li.in-active-trail a.active {
-    font-weight: 600;
+  font-weight: 600;
 }
 .nested-nav .toc-item-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transform-origin: center center;
-    transition: transform 0.3s ease;
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  transform-origin: center center;
+  transition: transform 0.3s ease;
 }
 .nested-nav .toc-item-toggle.open {
-    transform: rotate(90deg);
-    transform-origin: center center;
+  transform: rotate(90deg);
+  transform-origin: center center;
 }
-.nested-nav li.toc-item-has-children { position: relative; }
+.nested-nav li.toc-item-has-children {
+  position: relative;
+}
 .nested-nav li.toc-item-has-children button.toc-item-toggle {
-    position: absolute;
-    font-weight: 300;
-    right: .25rem;
-    top: 0.85rem;
-    appearance: none;
-    background: none;
-    border: none;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 50%;
-    outline-offset: 2px;
+  appearance: none;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  font-weight: 300;
+  height: 1.75rem;
+  outline-offset: 2px;
+  position: absolute;
+  right: 0.25rem;
+  top: 0.85rem;
+  width: 1.75rem;
 }
 .nested-nav .toc-item-toggle:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--ipa-color-heading);
+  box-shadow: 0 0 0 2px var(--ipa-color-heading);
+  outline: none;
 }
 
 /**
@@ -89,19 +91,37 @@
  * the panel positions correctly instead of rendering inline in the page.
  */
 .nested-nav.mm-menu_offcanvas {
-    position: fixed;
-    width: 80%;
-    min-width: 240px;
-    max-width: 440px;
-    padding-left: 0;
-    padding-right: 0;
+  max-width: 440px;
+  min-width: 240px;
+  padding-left: 0;
+  padding-right: 0;
+  position: fixed;
+  width: 80%;
+}
+
+@media print {
+  .nested-nav,
+  .mm-wrapper__blocker {
+    display: none !important;
+  }
+
+  /* Let the article fill the space freed by the hidden print sidebar. */
+  .manual-content {
+    flex: 0 0 100%;
+    max-width: 100%;
+    transition: none;
+  }
+  .mm-slideout {
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 .nested-nav.mm-menu li.toc-item-has-children button.toc-item-toggle {
   top: 0.25rem;
 }
 
-.nested-nav.mm-menu li.toc-item-has-children button.toc-item-toggle .fa-chevron-right:before {
+.nested-nav.mm-menu li.toc-item-has-children button.toc-item-toggle .fa-chevron-right::before {
   filter: invert(1);
 }
 

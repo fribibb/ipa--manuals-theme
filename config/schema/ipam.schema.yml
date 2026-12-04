@@ -1,0 +1,28 @@
+# Inherit current Barrio settings and declare IPAM-specific settings.
+ipam.settings:
+  type: bootstrap_barrio.settings
+  label: 'IP Australia Manuals settings'
+  mapping:
+    ipam_breadcrumbs_enabled:
+      type: boolean
+      label: 'Enable breadcrumbs'
+    ipam_custom_css:
+      type: string
+      label: 'Custom CSS'
+    bootstrap_barrio_region_clean_flyout:
+      type: integer
+      label: 'Clean wrapper for Flyout region'
+    bootstrap_barrio_region_class_flyout:
+      type: string
+      label: 'Classes for Flyout region'
+
+    # Preserve typed settings saved by older Barrio versions.
+    bootstrap_barrio_radio:
+      type: string
+      label: 'Legacy radio button style'
+    bootstrap_barrio_select:
+      type: string
+      label: 'Legacy select style'
+    bootstrap_barrio_file:
+      type: string
+      label: 'Legacy file input style'

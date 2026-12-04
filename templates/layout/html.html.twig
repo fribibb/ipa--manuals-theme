@@ -24,15 +24,13 @@
  * @see template_preprocess_html()
  */
 #}
-{%
-  set body_classes = [
-    logged_in ? 'user-logged-in',
-    not root_path ? 'path-frontpage' : 'path-' ~ root_path|clean_class,
-    node_type ? 'node--type-' ~ node_type|clean_class,
-    db_offline ? 'db-offline',
-    ipam_class,
-  ]
-%}
+{% set body_classes = [
+  logged_in ? 'user-logged-in',
+  not root_path ? 'path-frontpage' : 'path-' ~ root_path|clean_class,
+  node_type ? 'node--type-' ~ node_type|clean_class,
+  db_offline ? 'db-offline',
+  ipam_class,
+] %}
 <!DOCTYPE html>
 <html{{ html_attributes }}>
   <head>
@@ -53,72 +51,39 @@
     </script>
     <!-- End Google Tag Manager -->
 
-    <head-placeholder token="{{ placeholder_token|raw }}">
+    {# Drupal replaces these placeholder tags before serving the page. #}
+    {# djlint:off #}<head-placeholder token="{{ placeholder_token|raw }}">{# djlint:on #}
     <title>{{ head_title|safe_join(' | ') }}</title>
     <css-placeholder token="{{ placeholder_token|raw }}">
     <js-placeholder token="{{ placeholder_token|raw }}">
-      <link rel="stylesheet" href="//code.jquery.com/ui/1.11.2/themes/smoothness/jquery-ui.css">
-  <style>
-    #button-top {
-      display: none;
-      position: fixed;
-      bottom: 5vw;
-      right: 5vw;
-      padding: 1rem;
-      background: #30aeb6;
-      color: #ffffff;
-      box-shadow: -3px 3px #cccccc;
-      z-index: 99;
-    }
-    #button-top:hover {
-      background: #25878e;
-      color: #ffffff;
-    }
-  </style>
+
     {% if ipam_custom_css %}
-      {# Entered by the web team via Appearance > Settings > ipam
-         ("Custom CSS"). Kept last and outside the css-placeholder so it
-         always wins over every library-loaded stylesheet above. #}
+      {#
+        Entered by the web team via Appearance > Settings > ipam
+        ("Custom CSS"). Kept last and outside the css-placeholder so it
+        follows the library stylesheets; CSS specificity still applies.
+      #}
       <style>{{ ipam_custom_css|raw }}</style>
     {% endif %}
   </head>
   <body{{ attributes.addClass(body_classes) }}>
     <!-- Google Tag Manager (noscript) -->
-    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5RS24P2" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5PDFR9Q" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5RS24P2"
+                      height="0"
+                      width="0"
+                      style="display:none;
+                             visibility:hidden"></iframe></noscript>
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5PDFR9Q"
+                      height="0"
+                      width="0"
+                      style="display:none;
+                             visibility:hidden"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
-    <a href="#main-content" class="visually-hidden focusable skip-link">
-      {{ 'Skip to main content'|t }}
-    </a>
+    <a href="#main-content" class="visually-hidden focusable skip-link">{{ 'Skip to main content'|t }}</a>
     {{ page_top }}
     {{ page }}
     {{ page_bottom }}
     <js-bottom-placeholder token="{{ placeholder_token|raw }}">
-    <link rel="apple-touch-icon" sizes="180x180"
-          href="/{{ directory }}/img/favicons/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32"
-          href="/{{ directory }}/img/favicons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16"
-          href="/{{ directory }}/img/favicons/favicon-16x16.png">
-    <link rel="manifest"
-          href="/{{ directory }}/img/favicons/manifest.json">
-    <link rel="mask-icon"
-          href="/{{ directory }}/img/favicons/safari-pinned-tab.svg"
-          color="#5a2b81">
-    <link rel="shortcut icon"
-          href="/{{ directory }}/img/favicons/favicon.ico">
-    <meta name="msapplication-config"
-          content="/{{ directory }}/img/favicons/browserconfig.xml">
-  <script>
-    let btTop = document.getElementById("button-top");
-    window.onscroll = function() {scrollFunction()};
-    function scrollFunction() {
-     if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 50) {
-      btTop.style.display = "block";
-     } else {
-      btTop.style.display = "none";
-     }
-    }
-  </script>
+
   </body>
 </html>

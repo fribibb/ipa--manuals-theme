@@ -2,11 +2,18 @@
 
 /**
  * @file
- * Functions to support theming in the SASS Starterkit subtheme.
+ * Theme hooks for the IP Australia Manuals site.
  */
 
+use Drupal\Component\Utility\Unicode;
+use Drupal\node\NodeInterface;
 use Drupal\Core\Form\FormStateInterface;
-use Symfony\Component\HttpFoundation\Response;
+use Drupal\Core\Extension\ThemeSettingsProvider;
+use Drupal\Core\Form\EnforcedResponseException;
+use Drupal\Core\Routing\LocalRedirectResponse;
+use Drupal\Core\Render\BubbleableMetadata;
+use Drupal\Core\Render\Element;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
  * Implements hook_theme_suggestions_HOOK_alter().
@@ -17,7 +24,31 @@ function ipam_theme_suggestions_page_alter(&$suggestions, $variables) {
     $path = trim($path, '/');
     $args = explode('/', $path);
     $suggestions[] = 'page__' . $args[0];
+    $manual = _ipam_manual_context();
+    if ($manual !== '' && $manual !== $args[0]) {
+      $suggestions[] = 'page__' . $manual;
+    }
   }
+}
+
+/**
+ * Resolves manual URLs first, then canonical articles outside a manual prefix.
+ */
+function _ipam_manual_context() {
+  $prefix = explode('/', trim(\Drupal::request()->getPathInfo(), '/'))[0];
+  if (in_array($prefix, ['design', 'patent', 'pbr', 'trademark', 'patent-beta'], TRUE)) {
+    return $prefix;
+  }
+
+  $route = \Drupal::routeMatch();
+  $node = $route->getParameter('node');
+  if ($route->getRouteName() === 'entity.node.canonical' && $node instanceof NodeInterface && $node->hasField('field_manual')) {
+    $manual = $node->get('field_manual')->value;
+    if (in_array($manual, ['design', 'patent', 'pbr', 'trademark'], TRUE)) {
+      return $manual;
+    }
+  }
+  return '';
 }
 
 /**
@@ -27,69 +58,99 @@ function ipam_theme_suggestions_page_alter(&$suggestions, $variables) {
  * Controls whether js/breadcrumbs.js (which builds #breadcrumb-container
  * from .nested-nav) is attached — see ipam_preprocess_html().
  */
-function ipam_form_system_theme_settings_alter(&$form, \Drupal\Core\Form\FormStateInterface $form_state) {
+function ipam_form_system_theme_settings_alter(&$form, FormStateInterface $form_state) {
   $form['ipam_breadcrumbs_enabled'] = [
     '#type' => 'checkbox',
     '#title' => t('Enable breadcrumbs'),
     '#description' => t('Show the auto-generated breadcrumb trail (built from the sidebar navigation) above content pages.'),
-    '#default_value' => theme_get_setting('ipam_breadcrumbs_enabled') ?? TRUE,
+    '#default_value' => _ipam_theme_setting('ipam_breadcrumbs_enabled') ?? TRUE,
   ];
 
   $form['ipam_custom_css'] = [
     '#type' => 'textarea',
     '#title' => t('Custom CSS'),
-    '#description' => t('CSS entered here is output in a &lt;style&gt; tag at the end of &lt;head&gt;, after every other stylesheet, so it always wins without needing a cache clear. Replaces the old overrides.css symlink. Only trusted staff with access to this settings form should have "Administer themes" permission, since this renders unescaped.'),
+    '#description' => t('CSS entered here is output in a &lt;style&gt; tag at the end of &lt;head&gt;, after every other stylesheet, without needing a manual cache clear; normal CSS specificity rules still apply. Replaces the old overrides.css symlink. Only trusted staff with access to this settings form should have "Administer themes" permission, since this renders unescaped.'),
     '#rows' => 20,
-    '#default_value' => theme_get_setting('ipam_custom_css') ?? '',
+    '#default_value' => _ipam_theme_setting('ipam_custom_css') ?? '',
   ];
 }
 
 /**
- * Implements hook_form_system_theme_settings_alter() for settings form.
- *
- * Replace Barrio setting options with subtheme ones.
- *
- * Example on how to alter theme settings form
+ * Implements hook_form_FORM_ID_alter() for views_exposed_form.
  */
-function ipam_preprocess_block(&$variables) {
-    try {
-        $variables['is_front'] = \Drupal::service('path.matcher')->isFrontPage();
-    }
-    catch (Exception $e) {
-        $variables['is_front'] = FALSE;
-    }
-    $block_id = $variables['elements']['#id'];
-    $block = \Drupal\block\Entity\Block::load($block_id);
-
-    // Add region as variable
-    $variables['region'] = $block->getRegion();
+function ipam_form_views_exposed_form_alter(array &$form, FormStateInterface $form_state): void {
+  if (isset($form['field_date_amended_value']) || isset($form['field_date_amended_value_1'])) {
+    $form['#attached']['library'][] = 'ipam/datepicker';
+  }
 }
 
-function ipam_preprocess(&$variables, $hook) {
-    if ($_SERVER['REQUEST_URI'] !== strtolower($_SERVER['REQUEST_URI'])) {
-        $lower = strtolower($_SERVER['REQUEST_URI']);
-        header("Location: $lower", true, 301);
-        exit;
-    }
-
-    try {
-        $variables['is_front'] = \Drupal::service('path.matcher')->isFrontPage();
-    }
-    catch (Exception $e) {
-        $variables['is_front'] = FALSE;
-    }
-    // Ensure the cache varies correctly (new in Drupal 8.3).
-    $variables['#cache']['contexts'][] = 'url.path.is_front';
-}
-
+/**
+ * Implements hook_preprocess_html().
+ */
 function ipam_preprocess_html(&$variables) {
-  $path = \Drupal::requestStack()->getCurrentRequest()->getPathInfo();
+  $request = \Drupal::request();
+  $path = $request->getPathInfo();
+  if ($request->isMethodSafe() && $path !== strtolower($path)) {
+    // Preserve the raw query string, including case-sensitive values.
+    $target = $request->getUriForPath(strtolower($path));
+    $query = $request->server->get('QUERY_STRING', '');
+    if ($query !== '') {
+      $target .= '?' . $query;
+    }
+    $response = new LocalRedirectResponse($target, 301);
+
+    // Drupal's normalized query cache keys cannot preserve every raw query.
+    $response->getCacheableMetadata()->setCacheMaxAge(0);
+
+    // Carry destination to the canonical URL instead of following it here.
+    \Drupal::service('redirect_response_subscriber')->setIgnoreDestination();
+    throw new EnforcedResponseException($response);
+  }
+
+  if (str_starts_with(\Drupal::routeMatch()->getRouteName() ?? '', 'view.search.')) {
+    $keys = $request->query->all()['keys'] ?? '';
+    $keys = is_string($keys) ? trim($keys) : '';
+
+    // Set the browser title without adding a heading to the search View.
+    $variables['head_title'] = [
+      'title' => $keys === '' ? t('Search') : t("Search '@query'", [
+        '@query' => Unicode::truncate($keys, 80, FALSE, TRUE),
+      ]),
+      'name' => \Drupal::config('system.site')->get('name'),
+    ];
+    $variables['#cache']['contexts'][] = 'url.query_args:keys';
+    $variables['#cache']['tags'][] = 'config:system.site';
+  }
+
   if ($path != '/') {
     $path = trim($path, '/');
     $args = explode('/', $path);
-    $variables["ipam_class"] = 'manual-'.$args[0];
+    $manual = _ipam_manual_context();
+    $variables["ipam_class"] = 'manual-' . ($manual ?: $args[0]);
     if ($args[0] == 'patentbeta') {
       $variables["ipam_class"] = 'manual-patent';
+    }
+
+    $route = \Drupal::routeMatch();
+    $node = $route->getParameter('node');
+    if ($manual !== '' && $manual !== $args[0] && $route->getRouteName() === 'entity.node.canonical' && $node instanceof NodeInterface && !$node->isNew()) {
+      // Numeric node URLs need the canonical alias to match the manual's links.
+      $url = $node->toUrl('canonical')->setAbsolute(FALSE)->toString(TRUE);
+      $parts = parse_url($url->getGeneratedUrl());
+      $navigation_path = $parts['path'] ?? '';
+      $decoded_path = rawurldecode($navigation_path);
+
+      // Validate the decoded alias before sharing its original path.
+      if (!isset($parts['scheme']) && !isset($parts['host']) && str_starts_with($navigation_path, '/') && !str_starts_with($decoded_path, '//') && !str_contains($decoded_path, '\\') && !preg_match('~(?:^|/)\.{1,2}(?:/|$)|[\x00-\x1f\x7f]~', $decoded_path)) {
+        $variables['#attached']['drupalSettings']['ipam']['navigationPath'] = $navigation_path;
+
+        // Alias and language changes must refresh the path used by the browser.
+        BubbleableMetadata::createFromRenderArray($variables)
+          ->merge($url)
+          ->addCacheTags(['route_match'])
+          ->addCacheableDependency($node)
+          ->applyTo($variables);
+      }
     }
   }
 
@@ -100,104 +161,105 @@ function ipam_preprocess_html(&$variables) {
   // that isn't really "the theme's" to own. Output raw, un-filtered: this
   // is CSS, not user content, and the settings form already requires the
   // "Administer themes" permission to reach.
-  $variables['ipam_custom_css'] = theme_get_setting('ipam_custom_css') ?? '';
+  $variables['ipam_custom_css'] = _ipam_theme_setting('ipam_custom_css') ?? '';
   // So this rebuilds/invalidates on save without a manual cache clear.
   $variables['#cache']['tags'][] = 'config:ipam.settings';
 
-  if (theme_get_setting('ipam_breadcrumbs_enabled') ?? TRUE) {
+  if (_ipam_theme_setting('ipam_breadcrumbs_enabled') ?? TRUE) {
     $variables['#attached']['library'][] = 'ipam/breadcrumbs';
   }
 }
 
+/**
+ * Implements hook_preprocess_page().
+ */
 function ipam_preprocess_page(&$variables) {
-    $block_manager = \Drupal::service('plugin.manager.block');
-    $config = [];
-    $header_block = $block_manager->createInstance('system_menu_block:main', $config);
+  // Only page templates vary their layout by the core-provided front-page flag.
+  $variables['#cache']['contexts'][] = 'url.path.is_front';
 
-    $render_header = $header_block->build();
+  // Set the name of the manual.
+  $variables['manual_name'] = 'Manual of Practice and Procedure';
+  $variables['manual_root'] = '/';
+  $manual = _ipam_manual_context();
+  switch ($manual) {
+    case 'design':
+      $variables['manual_name'] = 'Designs Examiners\' Manual of Practice and Procedure';
+      $variables['manual_root'] = '/design';
+      break;
 
-    $variables['menu_global_navigation'] = \Drupal::service('renderer')->render($render_header);
+    case 'patent-beta':
+      $variables['manual_name'] = 'Patent Manual of Practice and Procedure Beta';
+      $variables['manual_root'] = '/patent-beta';
+      break;
 
-    // Mobile menus
-    $menus = ["main"];
+    case 'trademark':
+      $variables['manual_name'] = 'Trade Marks Manual of Practice and Procedure';
+      $variables['manual_root'] = '/trademark';
+      break;
 
-    $combined_tree = [];
-    $menu_tree = \Drupal::menuTree();
-    $parameters = $menu_tree->getCurrentRouteMenuTreeParameters(trim($menus[0]));
-    $manipulators = [
-        // Show links to nodes that are accessible for the current user.
-        ['callable' => 'menu.default_tree_manipulators:checkNodeAccess'],
-        // Only show links that are accessible for the current user.
-        ['callable' => 'menu.default_tree_manipulators:checkAccess'],
-        // Use the default sorting of menu links.
-        ['callable' => 'menu.default_tree_manipulators:generateIndexAndSort'],
+    case 'pbr':
+      $variables['manual_name'] = 'Plant breeder\'s rights (PBR) Manual of Practice and Procedure';
+      $variables['manual_root'] = '/pbr';
+      break;
+
+    case 'patent':
+      $variables['manual_name'] = 'Patent Manual of Practice and Procedure';
+      $variables['manual_root'] = '/patent';
+      break;
+  }
+
+  $node = \Drupal::routeMatch()->getParameter('node');
+  $route = \Drupal::routeMatch()->getRouteName();
+  $empty_error_page = $route === 'entity.node.canonical' && $node instanceof NodeInterface && $node->hasField('body') && $node->get('body')->isEmpty();
+  $exception = \Drupal::request()->attributes->get('exception');
+  if ($manual !== '' && ($route === 'system.404' || $empty_error_page) && $exception instanceof HttpExceptionInterface && $exception->getStatusCode() === 404) {
+    // Manual layouts retain their navigation instead of using page--404.
+    $variables['page']['content']['ipam_not_found'] = [
+      '#type' => 'inline_template',
+      '#template' => '{% include "@ipam/_includes/not-found.html.twig" %}',
     ];
-    // Force the entire tree to be build by setting expandParents to an
-    // empty array.
-    $parameters->expandedParents = [];
-    // Iterate over the menus and merge them together.
-    foreach ($menus as $menu_name) {
-        $tree_items = $menu_tree->load(trim($menu_name), $parameters);
-        $tree_manipulated = $menu_tree->transform($tree_items, $manipulators);
-        $combined_tree = array_merge($combined_tree, $tree_manipulated);
-    }
+  }
 
-    $menu = $menu_tree->build($combined_tree);
+  if ($node instanceof NodeInterface) {
+    $variables['page_title'] = $node->label();
+    $variables['guid'] = $node->hasField('field_guid') ? $node->get('field_guid')->value : '';
 
-    $menu['#theme'] = 'menu__mobile';
-    $menu['#menu_name'] = 'mobile';
+    // Keep revision and editorial content visible for archived nodes.
+    $variables['deleted'] = \Drupal::routeMatch()->getRouteName() === 'entity.node.canonical' && $node->hasField('field_deleted') && $node->get('field_deleted')->value === '1';
+    if ($variables['deleted'] && isset($variables['page']['content'])) {
+      $content = &$variables['page']['content'];
 
-    $variables['mobile_menu'] = [
-        '#prefix' => '<nav id="mobile-menu" role="navigation" aria-hidden="true" hidden style="dislay: none">',
-        '#suffix' => '</nav>',
-        '#markup' => \Drupal::service("renderer")->renderRoot($menu),
-    ];
-
-    // Enable wrapper by default
-    $variables['add_content_outer_wrap'] = TRUE;
-
-    // Set the name of the manual
-    $path = \Drupal::requestStack()->getCurrentRequest()->getPathInfo();
-    $variables['manual_name'] = 'Manual of Practice and Procedure';
-    $variables['manual_root'] = '/';
-    if ($path != '/') {
-      $path = trim($path, '/');
-      $args = explode('/', $path);
-      switch ($args[0]) {
-        case 'design':
-          $variables['manual_name'] = 'Designs Examiners\' Manual of Practice and Procedure';
-          $variables['manual_root'] = '/design';
-          break;
-	case 'patent-beta':
-	  $variables['manual_name'] = 'Patent Manual of Practice and Procedure Beta';
-	  $variables['manual_root'] = '/patent-beta';
-	  break;
-        case 'trademark':
-          $variables['manual_name'] = 'Trade Marks Manual of Practice and Procedure';
-          $variables['manual_root'] = '/trademark';
-          break;
-        case 'pbr':
-          $variables['manual_name'] = 'Plant breeder\'s rights (PBR) Manual of Practice and Procedure';
-          $variables['manual_root'] = '/pbr';
-          break;
-        case 'patent':
-          $variables['manual_name'] = 'Patent Manual of Practice and Procedure';
-          $variables['manual_root'] = '/patent';
-          break;
-      }
-    }
-
-    if (($node = \Drupal::routeMatch()->getParameter('node')) && $node instanceof \Drupal\node\NodeInterface) {
-      $variables['guid'] = '';
-      $variables['deleted'] = '';
-      $variables['page_title'] = $node->title->value;;
-      if ($node->field_guid) {
-        $variables['guid'] = $node->field_guid->value;
-      }
-      if ($node->field_guid) {
-        if ($node->field_deleted->value === '1') {
-          $variables['deleted'] = TRUE;
+      // Keep the notice tied to changes to the article and the replaced blocks.
+      $metadata = BubbleableMetadata::createFromRenderArray($content)->addCacheableDependency($node);
+      foreach (Element::children($content) as $key) {
+        // Retain editorial blocks while replacing the article and title.
+        $plugin_id = $content[$key]['#plugin_id'] ?? '';
+        if ($key === 'system_main' || in_array($plugin_id, ['system_main_block', 'page_title_block'], TRUE)) {
+          $metadata = $metadata->merge(BubbleableMetadata::createFromRenderArray($content[$key]));
+          unset($content[$key]);
         }
       }
+      $metadata->applyTo($content);
     }
+  }
+}
+
+/**
+ * Reads a theme setting using the current API or the legacy core fallback.
+ *
+ * @param string $name
+ *   The setting name.
+ * @param string|null $theme
+ *   The theme name, or NULL for the active theme.
+ *
+ * @return mixed
+ *   The resolved setting value.
+ */
+function _ipam_theme_setting($name, $theme = NULL) {
+  if (\Drupal::hasService(ThemeSettingsProvider::class)) {
+    return \Drupal::service(ThemeSettingsProvider::class)->getSetting($name, $theme);
+  }
+
+  // Older Drupal 11 releases use the function instead.
+  return theme_get_setting($name, $theme);
 }

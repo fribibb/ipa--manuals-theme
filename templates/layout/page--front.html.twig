@@ -1,4 +1,4 @@
-{% extends "@bootstrap_barrio/layout/page.html.twig" %}
+{% extends "@ipam/layout/page.html.twig" %}
 
 {#
 /**
@@ -68,104 +68,103 @@
  * @see html.html.twig
  */
 #}
+{% block head %}
+  {% include directory ~ "/templates/_includes/header--front.html.twig" %}
+{% endblock %}
+
 {% block content %}
 
+  {% include directory ~ "/templates/_includes/navbar.html.twig" %}
 
-    {% include  directory ~ '/templates/_includes/header--front.html.twig' %}
-
-    {% if page.highlighted %}
-        <div class="highlighted">
-            <aside class="{{ container }} section clearfix" role="complementary">
-                {{ page.highlighted }}
-            </aside>
-        </div>
-    {% endif %}
-    {% if page.featured_top %}
-        {% block featured %}
-            <div class="featured-top">
-                <aside class="featured-top__inner section {{ container }} clearfix" role="complementary">
-                    {{ page.featured_top }}
-                </aside>
-            </div>
-        {% endblock %}
-    {% endif %}
-    <div id="main-wrapper" class="layout-main-wrapper clearfix {% if not is_front %} container {% endif %}">
-        {% if page.content_header %}
-            {% if banner_bg_image %}
-                <div id="content-header" class="content-header"
-                     style="background-image: url(/{{ directory }}/assets/images/{{ banner_bg_image }})">
-                    <div class="{{ container }}">
-                        {{ page.title }}
-                        {{ page.content_header }}
-                    </div>
-                </div>
-            {% endif %}
-        {% endif %}
-        {% if page.back_link %}
-            <div id="content-back-link" class="content-back-link">
-                <div class="{{ container }}">
-                    {{ page.back_link }}
-                </div>
-            </div>
-        {% endif %}
-
-        <div id="main" class="{{ container }}">
-            {{ page.breadcrumb }}
-            <div class="row row-offcanvas row-offcanvas-left clearfix">
-                <main{{ content_attributes }}>
-                    <section class="section">
-                        <a id="main-content" tabindex="-1"></a>
-                        <div class="row mt-5">
-
-                            <div class="col-md-6 hp-tile">
-			    <a href="/design" class="design-tile"><img alt role="presentation"
-                                            src="{{ base_path ~ directory }}/images/designs-banner.jpg">
-                                    <h2 class="h3">Designs</h2></a>
-                            </div>
-                            <div class="col-md-6 hp-tile">
-                                <a href="/patent" class="patent-tile"><img alt role="presentation"
-                                            src="{{ base_path ~ directory }}/images/patents-landing.jpg">
-                                    <h2 class="h3">Patents</h2></a>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6 hp-tile">
-                                <a href="/trademark" class="tm-tile"><img alt role="presentation"
-                                            src="{{ base_path ~ directory }}/images/tm-banner.jpg">
-                                    <h2 class="h3">Trade marks</h2></a>
-                            </div>
-                            <div class="col-md-6 hp-tile">
-                                <a href="/pbr" class="pbr-tile"><img alt role="presentation"
-                                            src="{{ base_path ~ directory }}/images/pbr-banner.jpg">
-                                    <h2 class="h3">Plant breeder's rights</h2></a>
-                            </div>
-                        </div>
-			{{ page.content }}
-
-                    </section>
-                </main>
-
-            </div>
-        </div>
-        {% if page.content_footer %}
-            {{ page.content_footer }}
-        {% endif %}
-
-        {% if page.flyout %}
-            <div class="container flyout-container">
-                <a href="#" class="close-link">Close</a>
-                {{ page.flyout }}
-            </div>
-        {% endif %}
-
+  {% if page.highlighted %}
+    <div class="highlighted">
+      <aside class="{{ container }} section clearfix" role="complementary">
+        {{ page.highlighted }}
+      </aside>
     </div>
-
-    {% include  directory ~ '/templates/_includes/footer.html.twig' %}
-
-    {% if mobile_menu %}
-        {% apply spaceless %}
-            {{ mobile_menu }}
-        {% endapply %}
+  {% endif %}
+  {% if page.featured_top %}
+    {% block featured %}
+      <div class="featured-top">
+        <aside class="featured-top__inner section {{ container }} clearfix" role="complementary">
+          {{ page.featured_top }}
+        </aside>
+      </div>
+    {% endblock %}
+  {% endif %}
+  <div id="main-wrapper" class="layout-main-wrapper clearfix {% if not is_front %} container {% endif %}">
+    {% if page.content_header %}
+      {% if banner_bg_image %}
+        <div id="content-header"
+             class="content-header"
+             style="background-image: url(/{{ directory }}/assets/images/{{ banner_bg_image }})">
+          <div class="{{ container }}">
+            {{ page.title }}
+            {{ page.content_header }}
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+    {% if page.back_link %}
+      <div id="content-back-link" class="content-back-link">
+        <div class="{{ container }}">{{ page.back_link }}</div>
+      </div>
     {% endif %}
 
+    <div id="main" class="{{ container }}">
+      {{ page.breadcrumb }}
+      <div class="row row-offcanvas row-offcanvas-left clearfix">
+        <main{{ content_attributes }}>
+          <section class="section">
+            <a id="main-content" tabindex="-1"></a>
+            <div class="row mt-5">
+
+              <div class="col-md-6 hp-tile">
+                <a href="/design" class="design-tile">
+                  <img alt role="presentation" src="{{ base_path ~ directory }}/images/designs-banner.jpg">
+                  <h2 class="h3">Designs</h2>
+                </a>
+              </div>
+              <div class="col-md-6 hp-tile">
+                <a href="/patent" class="patent-tile">
+                  <img alt role="presentation" src="{{ base_path ~ directory }}/images/patents-landing.jpg">
+                  <h2 class="h3">Patents</h2>
+                </a>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 hp-tile">
+                <a href="/trademark" class="tm-tile">
+                  <img alt role="presentation" src="{{ base_path ~ directory }}/images/tm-banner.jpg">
+                  <h2 class="h3">Trade marks</h2>
+                </a>
+              </div>
+              <div class="col-md-6 hp-tile">
+                <a href="/pbr" class="pbr-tile">
+                  <img alt role="presentation" src="{{ base_path ~ directory }}/images/pbr-banner.jpg">
+                  <h2 class="h3">Plant breeder's rights</h2>
+                </a>
+              </div>
+            </div>
+            {{ page.content }}
+
+          </section>
+        </main>
+
+      </div>
+    </div>
+    {% if page.content_footer %}
+      {{ page.content_footer }}
+    {% endif %}
+
+    {% if page.flyout %}
+      <div class="container flyout-container">
+        <a href="#" class="close-link">Close</a>
+        {{ page.flyout }}
+      </div>
+    {% endif %}
+
+  </div>
+
+  {% include directory ~ "/templates/_includes/footer.html.twig" %}
 {% endblock %}

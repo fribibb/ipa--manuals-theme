@@ -1,10 +1,9 @@
 fonts:
   css:
     theme:
-      '//fonts.googleapis.com/css?family=Montserrat:300,400,500,600,700%7CRoboto:400,600,700': { type: external, minified: true  }
+      '//fonts.googleapis.com/css?family=Montserrat:300,400,500,600,700%7CRoboto:400,600,700':
+        { type: external, minified: true }
 global-styling:
-  version: 1.x
-  header: true
   css:
     theme:
       assets/fonts/fontawesome/css/all.css: {}
@@ -22,33 +21,25 @@ global-styling:
       # override the old .nested-nav rules there.
       css/variables.css: {}
       css/toc.css: {}
-  dependencies:
-      - core/jquery
-      - core/once
-      - core/drupal
-      - core/drupalSettings
 global-js:
-  # No "version" key here on purpose. Drupal appends a JS library's own
-  # declared version as its cache-busting query string verbatim (unlike
-  # CSS, which always uses the dynamic per-cache-rebuild hash regardless
-  # of any declared version) — so *any* explicit version here (including
-  # the "VERSION" token this had before, which resolves to Drupal core's
-  # version) makes browsers cache these files at a URL that never changes
-  # across edits/deploys/cache rebuilds. Omitting it falls through to the
-  # same dynamic hash CSS gets.
+  # No "version" key here on purpose. Drupal adds a library's declared
+  # version to unaggregated JavaScript URLs. That value stays fixed across
+  # cache rebuilds. The previous "VERSION" token resolved to Drupal core's
+  # version, so the theme scripts could keep the same URL between core updates.
+  # Omitting it lets Drupal use its cache rebuild query string, as it does
+  # for unaggregated CSS.
   header: false
   js:
-    js/vendor/slick.min.js: {}
     js/vendor/modaal.min.js: {}
     js/vendor/jquery.mmenu.all.js: {}
     js/app.js: {}
     js/toc.js: {}
+    js/tables.js: {}
   dependencies:
-      - core/jquery
-      - core/once
-      - core/drupal
-      - core/drupalSettings
-      - ipam/datepicker
+    - core/jquery
+    - core/once
+    - core/drupal
+    - core/drupalSettings
 
 # Builds #breadcrumb-container from .nested-nav (js/breadcrumbs.js).
 # NOT part of global-js — only attached when the theme's "Enable
@@ -58,8 +49,8 @@ breadcrumbs:
   js:
     js/breadcrumbs.js: {}
   dependencies:
-      - core/once
-      - core/drupal
+    - core/once
+    - core/drupal
 
 # jQuery UI was removed from Drupal core in Drupal 10. The drupal/jquery_ui
 # module (already required by this site) vendors the real jQuery UI files;
@@ -70,10 +61,22 @@ datepicker:
     theme:
       /modules/contrib/jquery_ui/assets/vendor/jquery.ui/themes/base/core.css: {}
       /modules/contrib/jquery_ui/assets/vendor/jquery.ui/themes/base/datepicker.css: {}
+      /modules/contrib/jquery_ui/assets/vendor/jquery.ui/themes/base/theme.css: {}
   js:
     /modules/contrib/jquery_ui/assets/vendor/jquery.ui/ui/version.js: {}
-    /modules/contrib/jquery_ui/assets/vendor/jquery.ui/ui/widget.js: {}
     /modules/contrib/jquery_ui/assets/vendor/jquery.ui/ui/keycode.js: {}
     /modules/contrib/jquery_ui/assets/vendor/jquery.ui/ui/widgets/datepicker.js: {}
   dependencies:
-      - core/jquery
+    - core/jquery
+
+# Retained Color module preview; attached only by color/color.inc.
+color.preview:
+  css:
+    theme:
+      color/preview.css: {}
+  js:
+    color/preview.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/drupalSettings

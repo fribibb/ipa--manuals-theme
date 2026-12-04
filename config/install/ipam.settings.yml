@@ -50,3 +50,7 @@ bootstrap_barrio_system_messages: 'messages_white'
 # ----------------------------
 bootstrap_barrio_table_hover: 1
 bootstrap_barrio_table_style: 'table-striped'
+
+# IPAM settings.
+ipam_breadcrumbs_enabled: true
+ipam_custom_css: ''
