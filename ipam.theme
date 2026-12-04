@@ -5,6 +5,7 @@
  * Theme hooks for the IP Australia Manuals site.
  */
 
+use Drupal\Component\Utility\Unicode;
 use Drupal\node\NodeInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Extension\ThemeSettingsProvider;
@@ -104,6 +105,21 @@ function ipam_preprocess_html(&$variables) {
     // Carry destination to the canonical URL instead of following it here.
     \Drupal::service('redirect_response_subscriber')->setIgnoreDestination();
     throw new EnforcedResponseException($response);
+  }
+
+  if (str_starts_with(\Drupal::routeMatch()->getRouteName() ?? '', 'view.search.')) {
+    $keys = $request->query->all()['keys'] ?? '';
+    $keys = is_string($keys) ? trim($keys) : '';
+
+    // Set the browser title without adding a heading to the search View.
+    $variables['head_title'] = [
+      'title' => $keys === '' ? t('Search') : t("Search '@query'", [
+        '@query' => Unicode::truncate($keys, 80, FALSE, TRUE),
+      ]),
+      'name' => \Drupal::config('system.site')->get('name'),
+    ];
+    $variables['#cache']['contexts'][] = 'url.query_args:keys';
+    $variables['#cache']['tags'][] = 'config:system.site';
   }
 
   if ($path != '/') {
