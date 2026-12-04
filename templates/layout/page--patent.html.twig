@@ -1,4 +1,4 @@
-{% extends "@bootstrap_barrio/layout/page.html.twig" %}
+{% extends "@ipam/layout/page.html.twig" %}
 
 {#
 /**
@@ -70,7 +70,7 @@
 #}
 {% block content %}
 
-  {% include directory ~ "/templates/_includes/header.html.twig" %}
+  {% include directory ~ "/templates/_includes/navbar.html.twig" %}
   {% if page.highlighted %}
     <div class="highlighted">
       <aside class="{{ container }} section clearfix" role="complementary">

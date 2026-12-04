@@ -68,9 +68,13 @@
  * @see html.html.twig
  */
 #}
+{% block head %}
+  {% include directory ~ "/templates/_includes/header.html.twig" %}
+{% endblock %}
+
 {% block content %}
 
-  {% include directory ~ "/templates/_includes/header.html.twig" %}
+  {% include directory ~ "/templates/_includes/navbar.html.twig" %}
 
   {% if page.highlighted %}
     <div class="highlighted">

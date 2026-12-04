@@ -23,7 +23,7 @@ foreach (['design', 'patent', 'pbr', 'trademark'] as $manual) {
 
     // Isolate fragment availability through Twig's loader, not live files.
     $files = [
-      $prefix . 'header.html.twig' => '',
+      $prefix . 'navbar.html.twig' => '',
       $prefix . 'footer.html.twig' => '',
     ];
     $mounted = '<nav>Mounted ' . $manual . ' navigation</nav>';

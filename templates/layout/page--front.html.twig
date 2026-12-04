@@ -1,4 +1,4 @@
-{% extends "@bootstrap_barrio/layout/page.html.twig" %}
+{% extends "@ipam/layout/page.html.twig" %}
 
 {#
 /**
@@ -68,9 +68,13 @@
  * @see html.html.twig
  */
 #}
+{% block head %}
+  {% include directory ~ "/templates/_includes/header--front.html.twig" %}
+{% endblock %}
+
 {% block content %}
 
-  {% include directory ~ "/templates/_includes/header--front.html.twig" %}
+  {% include directory ~ "/templates/_includes/navbar.html.twig" %}
 
   {% if page.highlighted %}
     <div class="highlighted">
