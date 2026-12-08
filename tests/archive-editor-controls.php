@@ -83,10 +83,12 @@ try {
         $html = (string) $response->getBody();
         $xpath = $parse_html($html);
         $main_text = $xpath->query('//main')->item(0)?->textContent ?? '';
-        if ($response->getStatusCode() !== 200 ||
-            str_contains($html, 'This page has been archived.') !== $archived ||
-            str_contains($main_text, 'Archive controls body fixture') === $archived ||
-            $xpath->query('//main//h1')->length !== 1) {
+        if (
+          $response->getStatusCode() !== 200 ||
+          str_contains($html, 'This page has been archived.') !== $archived ||
+          str_contains($main_text, 'Archive controls body fixture') === $archived ||
+          $xpath->query('//main//h1')->length !== 1
+        ) {
           throw new RuntimeException("Incorrect article body, notice or title for $role at $path.");
         }
 

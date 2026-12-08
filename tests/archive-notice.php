@@ -85,22 +85,28 @@ try {
         $html = $container->get('renderer')->executeInRenderContext($context, static function () use ($container, $theme_path, $template, $variables) {
           return $container->get('twig')->load($theme_path . '/templates/layout/' . $template)->renderBlock('content', $variables);
         });
-        if (str_contains($html, 'This page has been archived.') !== $notice ||
-            str_contains($html, '<p>Requested page content</p>') === $notice) {
+        if (
+          str_contains($html, 'This page has been archived.') !== $notice ||
+          str_contains($html, '<p>Requested page content</p>') === $notice
+        ) {
           throw new RuntimeException("Incorrect archive notice or content in $template for $route_name at $path.");
         }
-        if (substr_count($html, '<nav>Editorial controls</nav>') !== 1 ||
-            substr_count($html, '<p>Other placed block</p>') !== 1 ||
-            str_contains($html, 'Restricted controls') ||
-            substr_count($html, '<h1') !== 1 ||
-            str_contains($html, 'Requested page title') === $notice) {
+        if (
+          substr_count($html, '<nav>Editorial controls</nav>') !== 1 ||
+          substr_count($html, '<p>Other placed block</p>') !== 1 ||
+          str_contains($html, 'Restricted controls') ||
+          substr_count($html, '<h1') !== 1 ||
+          str_contains($html, 'Requested page title') === $notice
+        ) {
           throw new RuntimeException("Missing, duplicated or unauthorized controls/title in $template for $route_name at $path.");
         }
         $metadata = $context->pop();
-        if (array_diff(['archive_test:region', 'archive_test:tasks', 'archive_test:main', 'archive_test:title'], $metadata->getCacheTags()) ||
-            array_diff(['url.path', 'user.permissions', 'user.roles'], $metadata->getCacheContexts()) ||
-            $metadata->getCacheMaxAge() !== 300 ||
-            ($notice && !in_array('archive_test:node', $metadata->getCacheTags(), TRUE))) {
+        if (
+          array_diff(['archive_test:region', 'archive_test:tasks', 'archive_test:main', 'archive_test:title'], $metadata->getCacheTags()) ||
+          array_diff(['url.path', 'user.permissions', 'user.roles'], $metadata->getCacheContexts()) ||
+          $metadata->getCacheMaxAge() !== 300 ||
+          ($notice && !in_array('archive_test:node', $metadata->getCacheTags(), TRUE))
+        ) {
           throw new RuntimeException("Lost archive content/cache metadata in $template for $route_name at $path.");
         }
       }
@@ -112,8 +118,10 @@ try {
       ]]];
       unset($fallback['page']['content']['system_main']['#plugin_id']);
       ipam_preprocess_page($fallback);
-      if (isset($fallback['page']['content']['system_main']) === $notice ||
-          $fallback['page']['content']['renamed_tasks'] !== $content['renamed_tasks']) {
+      if (
+        isset($fallback['page']['content']['system_main']) === $notice ||
+        $fallback['page']['content']['renamed_tasks'] !== $content['renamed_tasks']
+      ) {
         throw new RuntimeException("Incorrect fallback content or controls for $route_name at $path.");
       }
       if (!$notice && $variables['page']['content'] !== $content) {

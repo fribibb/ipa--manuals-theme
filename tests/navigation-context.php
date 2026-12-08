@@ -58,8 +58,10 @@ $check_manual_route = static function (
     }
     $variables = ['page' => ['content' => ['fixture' => ['#markup' => '<p>Existing page content</p>']]]];
     ipam_preprocess_page($variables);
-    if ($variables['manual_root'] !== ($expected_manual ? '/' . $expected_manual : '/') ||
-        $variables['manual_name'] !== ($names[$expected_manual] ?? 'Manual of Practice and Procedure')) {
+    if (
+      $variables['manual_root'] !== ($expected_manual ? '/' . $expected_manual : '/') ||
+      $variables['manual_name'] !== ($names[$expected_manual] ?? 'Manual of Practice and Procedure')
+    ) {
       throw new RuntimeException("Incorrect manual header/search context at $path.");
     }
     ipam_preprocess_html($variables);
@@ -109,9 +111,11 @@ try {
       $content = $variables['page']['content'];
       $html = (string) Drupal::service('renderer')->renderInIsolation($content);
       $not_found = $exception instanceof NotFoundHttpException;
-      if (str_contains($html, '<h1>Page not found</h1>') !== $not_found ||
-          str_contains($html, 'Requested page not found') !== $not_found ||
-          !str_contains($html, 'Existing page content')) {
+      if (
+        str_contains($html, '<h1>Page not found</h1>') !== $not_found ||
+        str_contains($html, 'Requested page not found') !== $not_found ||
+        !str_contains($html, 'Existing page content')
+      ) {
         throw new RuntimeException("Missing-page guidance must match only a real manual 404 at /$manual.");
       }
     }

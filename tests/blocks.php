@@ -40,8 +40,10 @@ try {
     throw new RuntimeException('The disposable site must include the saved IPAM powered-by block.');
   }
   ['html' => $html, 'cache_metadata' => $metadata] = $render_with_cache_metadata($container->get('entity_type.manager')->getViewBuilder('block')->view($block));
-  if (!str_contains($html, 'https://www.drupal.org') ||
-      array_diff($block->getCacheTags(), $metadata->getCacheTags())) {
+  if (
+    !str_contains($html, 'https://www.drupal.org') ||
+    array_diff($block->getCacheTags(), $metadata->getCacheTags())
+  ) {
     throw new RuntimeException('Saved blocks must retain their content and configuration cache tags.');
   }
 
@@ -62,8 +64,10 @@ try {
   // Check that ordinary lists do not vary by the front-page flag.
   $list = ['#theme' => 'item_list', '#items' => ['Cache-neutral fragment']];
   ['html' => $html, 'cache_metadata' => $metadata] = $render_with_cache_metadata($list);
-  if (!str_contains($html, 'Cache-neutral fragment') ||
-      in_array('url.path.is_front', $metadata->getCacheContexts(), TRUE)) {
+  if (
+    !str_contains($html, 'Cache-neutral fragment') ||
+    in_array('url.path.is_front', $metadata->getCacheContexts(), TRUE)
+  ) {
     throw new RuntimeException('Unrelated rendered fragments must not vary by the front-page flag.');
   }
 }
