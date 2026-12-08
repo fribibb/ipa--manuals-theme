@@ -24,7 +24,7 @@ function ipam_theme_suggestions_page_alter(&$suggestions, $variables) {
     $path = trim($path, '/');
     $args = explode('/', $path);
     $suggestions[] = 'page__' . $args[0];
-    $manual = _ipam_manual_context();
+    $manual = _ipam_current_manual_slug();
     if ($manual !== '' && $manual !== $args[0]) {
       $suggestions[] = 'page__' . $manual;
     }
@@ -34,7 +34,7 @@ function ipam_theme_suggestions_page_alter(&$suggestions, $variables) {
 /**
  * Resolves manual URLs first, then canonical articles outside a manual prefix.
  */
-function _ipam_manual_context() {
+function _ipam_current_manual_slug(): string {
   $prefix = explode('/', trim(\Drupal::request()->getPathInfo(), '/'))[0];
   if (in_array($prefix, ['design', 'patent', 'pbr', 'trademark', 'patent-beta'], TRUE)) {
     return $prefix;
@@ -125,7 +125,7 @@ function ipam_preprocess_html(&$variables) {
   if ($path != '/') {
     $path = trim($path, '/');
     $args = explode('/', $path);
-    $manual = _ipam_manual_context();
+    $manual = _ipam_current_manual_slug();
     $variables["ipam_class"] = 'manual-' . ($manual ?: $args[0]);
     if ($args[0] == 'patentbeta') {
       $variables["ipam_class"] = 'manual-patent';
@@ -180,7 +180,7 @@ function ipam_preprocess_page(&$variables) {
   // Set the name of the manual.
   $variables['manual_name'] = 'Manual of Practice and Procedure';
   $variables['manual_root'] = '/';
-  $manual = _ipam_manual_context();
+  $manual = _ipam_current_manual_slug();
   switch ($manual) {
     case 'design':
       $variables['manual_name'] = 'Designs Examiners\' Manual of Practice and Procedure';
@@ -245,21 +245,13 @@ function ipam_preprocess_page(&$variables) {
 }
 
 /**
- * Reads a theme setting using the current API or the legacy core fallback.
- *
- * @param string $name
- *   The setting name.
- * @param string|null $theme
- *   The theme name, or NULL for the active theme.
- *
- * @return mixed
- *   The resolved setting value.
+ * Reads a setting for the named theme or the active theme.
  */
-function _ipam_theme_setting($name, $theme = NULL) {
+function _ipam_theme_setting(string $setting_name, ?string $theme_name = NULL): mixed {
   if (\Drupal::hasService(ThemeSettingsProvider::class)) {
-    return \Drupal::service(ThemeSettingsProvider::class)->getSetting($name, $theme);
+    return \Drupal::service(ThemeSettingsProvider::class)->getSetting($setting_name, $theme_name);
   }
 
   // Older Drupal 11 releases use the function instead.
-  return theme_get_setting($name, $theme);
+  return theme_get_setting($setting_name, $theme_name);
 }

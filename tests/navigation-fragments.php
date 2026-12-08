@@ -55,9 +55,11 @@ foreach (['design', 'patent', 'pbr', 'trademark'] as $manual) {
     $content = $xpath->query('//*[@id="main-content"]/parent::*')->item(0);
     $has_menu = $scenario !== 'missing';
     $column = $has_menu ? 'col-lg-9' : 'col-12';
-    if ($sidebar->length !== (int) $has_menu
-        || str_contains($html, $mounted) !== ($scenario === 'mounted')
-        || str_contains($html, $fallback) !== ($scenario === 'fallback')) {
+    if (
+      $sidebar->length !== (int) $has_menu ||
+      str_contains($html, $mounted) !== ($scenario === 'mounted') ||
+      str_contains($html, $fallback) !== ($scenario === 'fallback')
+    ) {
       throw new RuntimeException("Incorrect navigation for $manual/$scenario.");
     }
     if (!str_contains($content?->getAttribute('class') ?? '', $column)) {
