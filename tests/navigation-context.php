@@ -12,6 +12,7 @@ use Drupal\Core\Template\Attribute;
 use Drupal\Core\GeneratedUrl;
 use Drupal\Core\Url;
 use Drupal\node\Entity\Node;
+use Drupal\node\NodeInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -28,7 +29,13 @@ $names = [
   'pbr' => "Plant breeder's rights (PBR) Manual of Practice and Procedure",
   'trademark' => 'Trade Marks Manual of Practice and Procedure',
 ];
-$check = static function ($path, $route, $node, $manual, $exception = NULL) use ($container, $request_stack, $names) {
+$check_manual_route = static function (
+  string $path,
+  string $route_name,
+  ?NodeInterface $node,
+  string $expected_manual,
+  ?Throwable $exception = NULL,
+) use ($container, $request_stack, $names): array {
   // Set the URL and route separately to model aliases and numeric URLs.
   $request = Request::create('http://localhost' . $path);
   if ($exception) {
@@ -36,32 +43,32 @@ $check = static function ($path, $route, $node, $manual, $exception = NULL) use 
   }
   $request_stack->push($request);
   $fixture_route = new Route($node ? '/node/{node}' : $path);
-  $container->set('current_route_match', new RouteMatch($route, $fixture_route, ['node' => $node]));
+  $container->set('current_route_match', new RouteMatch($route_name, $fixture_route, ['node' => $node]));
   try {
     $suggestions = [];
     ipam_theme_suggestions_page_alter($suggestions, []);
     $manual_suggestions = array_values(array_intersect($suggestions, array_map(
       static fn ($key) => 'page__' . $key, array_keys($names)
     )));
-    if ($manual_suggestions !== ($manual ? ['page__' . $manual] : [])) {
+    if ($manual_suggestions !== ($expected_manual ? ['page__' . $expected_manual] : [])) {
       throw new RuntimeException(sprintf(
         'Incorrect manual template for %s at %s: expected manual %s, suggestions %s.',
-        $route, $path, json_encode($manual), json_encode($suggestions)
+        $route_name, $path, json_encode($expected_manual), json_encode($suggestions)
       ));
     }
     $variables = ['page' => ['content' => ['fixture' => ['#markup' => '<p>Existing page content</p>']]]];
     ipam_preprocess_page($variables);
-    if ($variables['manual_root'] !== ($manual ? '/' . $manual : '/') ||
-        $variables['manual_name'] !== ($names[$manual] ?? 'Manual of Practice and Procedure')) {
+    if ($variables['manual_root'] !== ($expected_manual ? '/' . $expected_manual : '/') ||
+        $variables['manual_name'] !== ($names[$expected_manual] ?? 'Manual of Practice and Procedure')) {
       throw new RuntimeException("Incorrect manual header/search context at $path.");
     }
     ipam_preprocess_html($variables);
-    if ($manual) {
-      if ($variables['ipam_class'] !== 'manual-' . $manual) {
+    if ($expected_manual) {
+      if ($variables['ipam_class'] !== 'manual-' . $expected_manual) {
         throw new RuntimeException("Incorrect manual body class at $path.");
       }
     }
-    if (($route !== 'entity.node.canonical' || !$manual || $node?->isNew()) && isset($variables['#attached']['drupalSettings']['ipam']['navigationPath'])) {
+    if (($route_name !== 'entity.node.canonical' || !$expected_manual || $node?->isNew()) && isset($variables['#attached']['drupalSettings']['ipam']['navigationPath'])) {
       throw new RuntimeException("Unexpected canonical navigation path at $path.");
     }
     return $variables;
@@ -74,17 +81,17 @@ try {
   foreach (array_keys($names) as $manual) {
     $article = Node::create(['type' => 'article', 'title' => 'Navigation fixture', 'field_manual' => $manual]);
     foreach (['/' . $manual, '/' . $manual . '/search', '/' . $manual . '/not-a-page'] as $path) {
-      $check($path, 'view.manual.page', NULL, $manual);
+      $check_manual_route($path, 'view.manual.page', NULL, $manual);
     }
-    $check('/' . $manual . '/deep/article', 'entity.node.canonical', $article, $manual);
-    $check('/node/42', 'entity.node.canonical', $article, $manual);
-    $check('/outside-prefix-alias', 'entity.node.canonical', $article, $manual);
-    $check('/node/42/edit', 'entity.node.edit_form', $article, '');
-    $check('/node/42/revisions', 'entity.node.version_history', $article, '');
+    $check_manual_route('/' . $manual . '/deep/article', 'entity.node.canonical', $article, $manual);
+    $check_manual_route('/node/42', 'entity.node.canonical', $article, $manual);
+    $check_manual_route('/outside-prefix-alias', 'entity.node.canonical', $article, $manual);
+    $check_manual_route('/node/42/edit', 'entity.node.edit_form', $article, '');
+    $check_manual_route('/node/42/revisions', 'entity.node.version_history', $article, '');
 
     // Manual URLs cover basic pages and take priority over fields.
-    $check('/' . $manual . '/information', 'entity.node.canonical', Node::create(['type' => 'page']), $manual);
-    $check('/' . $manual . '/deep/article', 'entity.node.canonical', Node::create([
+    $check_manual_route('/' . $manual . '/information', 'entity.node.canonical', Node::create(['type' => 'page']), $manual);
+    $check_manual_route('/' . $manual . '/deep/article', 'entity.node.canonical', Node::create([
       'type' => 'article', 'field_manual' => $manual === 'patent' ? 'design' : 'patent',
     ]), $manual);
   }
@@ -98,7 +105,7 @@ try {
       new HttpException(403),
       new NotFoundHttpException(),
     ] as $exception) {
-      $variables = $check('/' . $manual . '/not-a-page', 'system.404', NULL, $manual, $exception);
+      $variables = $check_manual_route('/' . $manual . '/not-a-page', 'system.404', NULL, $manual, $exception);
       $content = $variables['page']['content'];
       $html = (string) Drupal::service('renderer')->renderInIsolation($content);
       $not_found = $exception instanceof NotFoundHttpException;
@@ -116,23 +123,24 @@ try {
     ['entity.node.canonical', Node::create(['type' => 'page', 'body' => 'Custom error guidance']), FALSE],
     ['view.custom_404.page', NULL, FALSE],
   ] as [$route, $error_page, $fallback]) {
-    $variables = $check('/design/custom-error', $route, $error_page, 'design', new NotFoundHttpException());
+    $variables = $check_manual_route('/design/custom-error', $route, $error_page, 'design', new NotFoundHttpException());
     $content = $variables['page']['content'];
     $html = (string) Drupal::service('renderer')->renderInIsolation($content);
     if (str_contains($html, '<h1>Page not found</h1>') !== $fallback) {
       throw new RuntimeException('Only empty custom error nodes need the fallback guidance.');
     }
   }
-  $variables = $check('/not-a-page', 'system.404', NULL, '', new NotFoundHttpException());
+  $variables = $check_manual_route('/not-a-page', 'system.404', NULL, '', new NotFoundHttpException());
   if (count($variables['page']['content']) !== 1) {
     throw new RuntimeException('Generic 404 content remains owned by its page template.');
   }
 
-  $check('/user/login', 'user.login', NULL, '');
-  $check('/user/password', 'user.pass', NULL, '');
-  $check('/node/42', 'entity.node.canonical', Node::create(['type' => 'page']), '');
+  $check_manual_route('/user/login', 'user.login', NULL, '');
+  $check_manual_route('/user/password', 'user.pass', NULL, '');
+  $check_manual_route('/node/42', 'entity.node.canonical', Node::create(['type' => 'page']), '');
   foreach (['', 'unrecognised', '../patent'] as $manual) {
-    $check('/node/42', 'entity.node.canonical', Node::create(['type' => 'article', 'field_manual' => $manual]), '');
+    $article = Node::create(['type' => 'article', 'field_manual' => $manual]);
+    $check_manual_route('/node/42', 'entity.node.canonical', $article, '');
   }
 
   // Model a persisted node and generated URL without writing either to storage.
@@ -140,24 +148,20 @@ try {
 
     /**
      * The canonical URL returned by this fixture.
-     *
-     * @var string
      */
-    public string $navigationUrl = '';
+    public string $canonicalUrl = '';
 
     /**
      * {@inheritdoc}
      */
     public function toUrl($rel = NULL, array $options = []) {
-      return new class($this->navigationUrl) extends Url {
+      return new class($this->canonicalUrl) extends Url {
 
         /**
          * Constructs a generated URL fixture.
          *
-         * @param string $navigationUrl
-         *   The canonical URL to return.
          */
-        public function __construct(private string $navigationUrl) {
+        public function __construct(private string $canonicalUrl) {
           parent::__construct('entity.node.canonical', ['node' => 42]);
         }
 
@@ -169,7 +173,7 @@ try {
             throw new RuntimeException('Navigation URLs must be relative and retain cache metadata.');
           }
           return (new GeneratedUrl())
-            ->setGeneratedUrl($this->navigationUrl)
+            ->setGeneratedUrl($this->canonicalUrl)
             ->setCacheTags(['ipam:test-alias'])
             ->setCacheContexts(['languages:language_url']);
         }
@@ -194,8 +198,8 @@ try {
     ['/design\\alias', NULL],
     ['/design/%0aalias', NULL],
   ] as [$url, $expected]) {
-    $node->navigationUrl = $url;
-    $variables = $check('/node/42', 'entity.node.canonical', $node, 'design');
+    $node->canonicalUrl = $url;
+    $variables = $check_manual_route('/node/42', 'entity.node.canonical', $node, 'design');
     if (($variables['#attached']['drupalSettings']['ipam']['navigationPath'] ?? NULL) !== $expected) {
       throw new RuntimeException("Unsafe or incorrect canonical navigation path from $url.");
     }
@@ -212,9 +216,9 @@ try {
       }
     }
   }
-  $node->navigationUrl = '/design/alias';
-  $check('/node/42/edit', 'entity.node.edit_form', $node, '');
-  $variables = $check('/design/existing-alias', 'entity.node.canonical', $node, 'design');
+  $node->canonicalUrl = '/design/alias';
+  $check_manual_route('/node/42/edit', 'entity.node.edit_form', $node, '');
+  $variables = $check_manual_route('/design/existing-alias', 'entity.node.canonical', $node, 'design');
   if (isset($variables['#attached']['drupalSettings']['ipam']['navigationPath'])) {
     throw new RuntimeException('Existing manual aliases must keep their current-path navigation matching.');
   }

@@ -17,7 +17,7 @@ if (getenv('IPA_TEST_STACK') !== '1') {
 $marker = 'archivecontrols' . bin2hex(random_bytes(6));
 $password = bin2hex(random_bytes(24));
 $nodes = $aliases = $users = [];
-$parse = static function ($html) {
+$parse_html = static function (string $html): DOMXPath {
   $document = new DOMDocument();
   @$document->loadHTML($html);
   return new DOMXPath($document);
@@ -65,7 +65,7 @@ try {
       $user->save();
       $login = $client->get('/user/login');
       $fields = [];
-      foreach ($parse((string) $login->getBody())->query('//form[@id="user-login-form"]//input[@name]') as $input) {
+      foreach ($parse_html((string) $login->getBody())->query('//form[@id="user-login-form"]//input[@name]') as $input) {
         $fields[$input->getAttribute('name')] = $input->getAttribute('value');
       }
       $fields['name'] = $user->getAccountName();
@@ -81,7 +81,7 @@ try {
       foreach ([$canonical, $aliases[$node->id()]->getAlias()] as $path) {
         $response = $client->get($path);
         $html = (string) $response->getBody();
-        $xpath = $parse($html);
+        $xpath = $parse_html($html);
         $main_text = $xpath->query('//main')->item(0)?->textContent ?? '';
         if ($response->getStatusCode() !== 200 ||
             str_contains($html, 'This page has been archived.') !== $archived ||
@@ -106,7 +106,7 @@ try {
           if ($response->getStatusCode() !== 200 || str_contains($html, 'This page has been archived.')) {
             throw new RuntimeException("Archived revision route is unavailable for $role at $path.");
           }
-          if (str_ends_with($path, '/view') && !str_contains($parse($html)->query('//main')->item(0)?->textContent ?? '', 'Archive controls body fixture')) {
+          if (str_ends_with($path, '/view') && !str_contains($parse_html($html)->query('//main')->item(0)?->textContent ?? '', 'Archive controls body fixture')) {
             throw new RuntimeException("Archived revision content is hidden for $role at $path.");
           }
         }

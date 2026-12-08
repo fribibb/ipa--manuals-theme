@@ -15,17 +15,20 @@ $previous_theme = $manager->getActiveTheme();
 // Select IPAM explicitly because this Drush render has no page route.
 $manager->setActiveTheme($container->get('theme.initialization')->getActiveThemeByName('ipam'));
 $renderer = $container->get('renderer');
-$render = static function (array $build) use ($renderer) {
+$render_with_cache_metadata = static function (array $build) use ($renderer): array {
   // Exercise preprocessing instead of reusing previously rendered fragments.
   unset($build['#cache']['keys']);
   $html = (string) $renderer->renderInIsolation($build);
-  return [$html, BubbleableMetadata::createFromRenderArray($build)];
+  return [
+    'html' => $html,
+    'cache_metadata' => BubbleableMetadata::createFromRenderArray($build),
+  ];
 };
 try {
   // A block rendered from Twig may have no ID or no saved placement.
   foreach ([[], ['id' => 'ipam_missing_test_block']] as $configuration) {
     $build = $container->get('twig_tweak.block_view_builder')->build('system_powered_by_block', $configuration);
-    [$html] = $render($build);
+    ['html' => $html] = $render_with_cache_metadata($build);
     if (!str_contains($html, 'https://www.drupal.org') || !str_contains($html, '<div')) {
       throw new RuntimeException('Runtime blocks must render with or without saved placements.');
     }
@@ -36,7 +39,7 @@ try {
   if (!$block) {
     throw new RuntimeException('The disposable site must include the saved IPAM powered-by block.');
   }
-  [$html, $metadata] = $render($container->get('entity_type.manager')->getViewBuilder('block')->view($block));
+  ['html' => $html, 'cache_metadata' => $metadata] = $render_with_cache_metadata($container->get('entity_type.manager')->getViewBuilder('block')->view($block));
   if (!str_contains($html, 'https://www.drupal.org') ||
       array_diff($block->getCacheTags(), $metadata->getCacheTags())) {
     throw new RuntimeException('Saved blocks must retain their content and configuration cache tags.');
@@ -57,7 +60,8 @@ try {
   }
 
   // Check that ordinary lists do not vary by the front-page flag.
-  [$html, $metadata] = $render(['#theme' => 'item_list', '#items' => ['Cache-neutral fragment']]);
+  $list = ['#theme' => 'item_list', '#items' => ['Cache-neutral fragment']];
+  ['html' => $html, 'cache_metadata' => $metadata] = $render_with_cache_metadata($list);
   if (!str_contains($html, 'Cache-neutral fragment') ||
       in_array('url.path.is_front', $metadata->getCacheContexts(), TRUE)) {
     throw new RuntimeException('Unrelated rendered fragments must not vary by the front-page flag.');
