@@ -2,6 +2,12 @@ import { lstat, readdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/**
+ * Scans a directory for possible cloud-sync conflict copies.
+ *
+ * Lists numbered entries with an unnumbered sibling using relative paths.
+ * Includes ignored files and Git metadata without following directory symlinks.
+ */
 export async function findConflictCopies(root) {
   const conflicts = [];
   async function visit(directory) {
